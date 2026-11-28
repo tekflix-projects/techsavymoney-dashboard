@@ -277,6 +277,157 @@
     }
   });
 
+  /* ── 1d. Import / export ───────────────────────────────────────
+   * For people who would rather fill in a spreadsheet than type into
+   * five tools. The file is read inside this tab and never uploaded,
+   * and the copy says so at the moment it matters: next to the button. */
+
+  const FLASH_KEY = 'tsm.flash.v1';
+
+  const exportFilename = () => {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `techsavymoney-numbers-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.csv`;
+  };
+
+  const downloadNumbers = () => {
+    const T = window.TSMTransfer;
+    T.download(T.toCSV(window.TSM.snapshot()), exportFilename());
+  };
+
+  /** Merge an import into the store, then reload so every tool (including
+   *  the debt rows, which seed once at boot) redraws from it. */
+  const applyImport = (result, filename) => {
+    const before = window.TSM.snapshot();
+    const patch = structuredClone(result.patch);
+    // card.balance mirrors liabilities.creditCards only while it is empty,
+    // so a mirror left over from the old figure would go stale. Move it too.
+    const nextCards = patch.liabilities?.creditCards;
+    if (nextCards != null && patch.card?.balance == null
+        && before.card.balance === before.liabilities.creditCards) {
+      patch.card = { ...patch.card, balance: nextCards };
+    }
+    window.TSM.patch(patch);
+    if (result.debts) window.TSM.setDebts(result.debts);
+    try {
+      // Counts only — never figures — so nothing new lands in storage.
+      sessionStorage.setItem(FLASH_KEY, JSON.stringify({
+        figures: result.figures,
+        debts: result.debts?.length ?? 0,
+        name: String(filename ?? '').slice(0, 80),
+      }));
+    } catch { /* banner is a nicety */ }
+    location.reload();
+  };
+
+  const mountTransfer = (container, { compact = false } = {}) => {
+    const T = window.TSMTransfer;
+    if (!T) return;
+
+    const fileInput = el('input', {
+      type: 'file', accept: '.csv,text/csv,text/plain', class: 'tsm-transfer-file',
+      'aria-hidden': 'true', tabindex: '-1',
+    });
+    const out = el('div', { class: 'tsm-transfer-out', role: 'status', 'aria-live': 'polite' });
+    const hasData = window.TSM.filledCount() > 0;
+
+    const importBtn = el('button', { type: 'button', class: 'tsm-transfer-btn primary',
+      onClick: () => fileInput.click() }, 'Import from a file');
+    const exportBtn = el('button', { type: 'button', class: 'tsm-transfer-btn',
+      onClick: downloadNumbers }, hasData ? 'Download my numbers' : 'Get the template');
+
+    const showError = (message) => {
+      out.replaceChildren(el('p', { class: 'tsm-transfer-msg error', text: message }));
+    };
+
+    const showPreview = (result, filename) => {
+      const debtCount = result.debts?.length ?? 0;
+      if (result.figures === 0 && debtCount === 0) {
+        showError('No numbers found in that file. Fill in the Value column, save it, then import it again.');
+        return;
+      }
+      const found = [plural(result.figures, 'figure'), debtCount ? plural(debtCount, 'debt') : null]
+        .filter(Boolean).join(' and ');
+      const changed = T.conflicts(window.TSM.snapshot(), result);
+      const preview = el('div', { class: 'tsm-transfer-preview' },
+        el('p', { class: 'tsm-transfer-msg' },
+          el('strong', { text: `Found ${found}` }), ` in ${filename}.`),
+        changed.length
+          ? el('p', { class: 'tsm-transfer-msg warn',
+              text: 'This will replace what you already entered for '
+                + changed.slice(0, 4).join(', ') + (changed.length > 4 ? ', …' : '') + '.' })
+          : '',
+        result.skipped.length
+          ? el('p', { class: 'tsm-transfer-msg muted',
+              text: `${plural(result.skipped.length, 'row')} skipped (${result.skipped[0].key}: ${result.skipped[0].reason}${result.skipped.length > 1 ? ', …' : ''}).` })
+          : '',
+        el('div', { class: 'tsm-transfer-actions' },
+          el('button', { type: 'button', class: 'tsm-transfer-btn primary',
+            onClick: () => applyImport(result, filename) }, 'Fill in my tools'),
+          el('button', { type: 'button', class: 'tsm-transfer-btn',
+            onClick: () => out.replaceChildren() }, 'Cancel'),
+        ),
+      );
+      out.replaceChildren(preview);
+    };
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      fileInput.value = '';          // allow re-picking the same file
+      if (!file) return;
+      try {
+        const result = T.fromCSV(await T.readFile(file));
+        if (!result.ok) showError(result.error);
+        else showPreview(result, file.name);
+      } catch (err) {
+        showError(err?.message || 'Could not read that file.');
+      }
+    });
+
+    const node = el('div', { class: 'tsm-transfer' + (compact ? ' compact' : '') },
+      el('div', { class: 'tsm-transfer-row' },
+        compact ? '' : el('span', { class: 'tsm-transfer-text' },
+          el('strong', { text: 'Rather not type it all in? ' }),
+          'Fill in our spreadsheet template and import it. It’s read in this tab, never uploaded.'),
+        el('div', { class: 'tsm-transfer-actions' }, importBtn, exportBtn),
+      ),
+      compact ? el('p', { class: 'tsm-share-note',
+        text: 'Import reads a CSV inside this tab; it is never uploaded. The download is built on this device.' }) : '',
+      fileInput,
+      out,
+    );
+    container.append(node);
+    return node;
+  };
+
+  /** One-shot note left by applyImport just before it reloaded. */
+  const takeImportFlash = () => {
+    try {
+      const flash = JSON.parse(sessionStorage.getItem(FLASH_KEY) ?? 'null');
+      sessionStorage.removeItem(FLASH_KEY);
+      return flash;
+    } catch { return null; }
+  };
+
+  const showImportedBanner = (flash) => {
+    if (!flash) return;
+    const anchor = document.querySelector('[data-tsm-banner]')
+      ?? document.querySelector('.tool-header')
+      ?? document.querySelector('.container');
+    if (!anchor) return;
+    const what = [plural(flash.figures || 0, 'figure'), flash.debts ? plural(flash.debts, 'debt') : null]
+      .filter(Boolean).join(' and ');
+    anchor.after(el('div', { class: 'tsm-banner', role: 'status' },
+      el('span', { class: 'tsm-banner-icon', 'aria-hidden': 'true' }, '⤓'),
+      el('span', { class: 'tsm-banner-text' },
+        el('strong', { text: `Imported ${what}` }),
+        flash.name ? ` from ${flash.name}. ` : '. ',
+        'The file was read in this tab and never uploaded. Every tool now uses these numbers.'),
+      el('button', { type: 'button', class: 'tsm-banner-close', 'aria-label': 'Dismiss',
+        onClick: (e) => e.currentTarget.parentElement.remove() }, '×'),
+    ));
+  };
+
   /* ── 2. Privacy control ────────────────────────────────────────── */
 
   let refreshPanel = () => {};
@@ -345,7 +496,7 @@
         el('div', { class: 'tsm-privacy-modes', role: 'radiogroup', 'aria-label': 'How long to keep your numbers' },
           [
             ['session', 'Until I close this tab', 'Cleared automatically when the tab closes.'],
-            ['device', 'Keep for 7 days', 'Stays in this browser so you can come back to it.'],
+            ['device', 'Save on this device', 'Kept in this browser for 90 days after your last visit, so you can come back to it.'],
           ].map(([value, label, hint]) =>
             el('label', { class: 'tsm-privacy-mode' + (mode === value ? ' active' : '') },
               el('input', {
@@ -392,6 +543,9 @@
             : 'Not taking our word for it? Open DevTools → Network and use any tool. Nothing leaves.'),
       );
       mountShare(panel);
+      const transferSlot = el('div', { class: 'tsm-share' });
+      panel.append(transferSlot);
+      mountTransfer(transferSlot, { compact: true });
     };
 
     refreshPanel();
@@ -419,16 +573,27 @@
     // its rows here), then fill whatever is still empty.
     document.dispatchEvent(new CustomEvent('tsm:beforehydrate'));
 
+    const imported = takeImportFlash();
+
     const filled = window.TSM.hydrate();
     if (filled.length > 0) {
       window.update?.();          // recompute once, not once per field
-      if (!incoming) showPrefillBanner(filled);
+      // After an import the fields came from the file, not "your other
+      // tools", so the import banner speaks for them instead.
+      if (!incoming && !imported) showPrefillBanner(filled);
     }
     if (incoming) showScenarioBanner(incoming, adopted);
+    showImportedBanner(imported);
 
     const anchor = document.querySelector('[data-tsm-banner]')
       ?? document.querySelector('.tool-header');
     const renderSummary = anchor ? mountSummary(anchor) : () => {};
+    if (anchor && TOOL) {
+      // Inserted after the header, so it sits above the banners and strip.
+      const frag = document.createDocumentFragment();
+      mountTransfer(frag);
+      anchor.after(frag);
+    }
 
     document.body.append(buildPrivacyBar());
     for (const slot of document.querySelectorAll('[data-tsm-share]')) mountShare(slot);
