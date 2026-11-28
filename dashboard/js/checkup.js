@@ -42,6 +42,7 @@
     card:     { href: 'credit-card.html',        name: 'Credit Card Payoff' },
     networth: { href: 'net-worth.html',          name: 'Net Worth' },
     save:     { href: 'spending-simulator.html', name: 'Spending Simulator' },
+    invest:   { href: 'invest.html',             name: 'Investing Readiness' },
   };
 
   /** Pure: store snapshot (+ goal) → everything the results page shows. */
@@ -146,6 +147,9 @@
       `That’s ${money(Math.max(0, spend * 3 - cash))} more. See which single change buys the most time while you build it.`);
     if (dti > 0.2 || otherDebt > 0) add(60, TOOLS.debt, 'Make a debt payoff plan',
       'Compare paying the highest rate first against the smallest balance first, and get a debt-free date.');
+    const highRateDebt = cardBal > 0 || debtsList.some((d) => num(d?.balance) > 0 && num(d?.rate) > 8);
+    if (room > 0 && !highRateDebt && runway !== null && runway >= 3) add(50, TOOLS.invest, 'Put your extra money to work',
+      `Your basics are covered. See how much you could invest safely each month — and the kinds of investments to consider.`);
     add(30, TOOLS.networth, 'Know your net worth',
       'What you own minus what you owe. Check it every few months to see if you’re moving forward.');
     add(25, TOOLS.save, 'Find an extra $100 a month',
@@ -172,7 +176,7 @@
 
     return {
       ready: true, score, title: band[0], sub: band[1], vitals, nextSteps,
-      figures: { income, spend, room, surplus, cash, runway, cardBal, cardMonths, dti },
+      figures: { income, spend, room, surplus, cash, runway, cardBal, cardMonths, dti, debtsList, apr },
     };
   }
 
