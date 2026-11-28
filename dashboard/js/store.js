@@ -23,7 +23,7 @@
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = 'tsm.state.v1';
   const MODE_KEY = 'tsm.mode.v1';
-  const DEVICE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+  const DEVICE_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days, rolling — reset on every save
 
   /* ── Canonical schema ──────────────────────────────────────────
    * Every numeric leaf defaults to null, which means "never entered".
