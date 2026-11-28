@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Investing Readiness — TechSavyMoney</title>
+  <meta name="description" content="Are you ready to invest, and how much can you safely put to work? A private checklist using your own numbers, plus plain-English guides to stocks, index funds, real estate and business investing." />
+  <script>
+    /* Applied before first paint so the page never flashes the wrong theme. */
+    try {
+      var t = localStorage.getItem('tsm.theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-tool="invest">
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">TechSavy<span>Money</span></a>
+      <div class="nav-links">
+        <a href="runway.html">Runway</a>
+        <a href="budget.html">Budget</a>
+        <a href="debt-payoff.html">Debt Payoff</a>
+        <a href="credit-card.html">Credit Card</a>
+        <a href="net-worth.html">Net Worth</a>
+        <a href="spending-simulator.html">Simulator</a>
+        <a href="invest.html" class="active">Investing</a>
+        <a href="checkup.html" class="nav-cta">Free Money Checkup</a>
+      </div>
+        <button class="theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu">&#9776;</button>
+    </div>
+    <div class="nav-mobile" id="mobileNav">
+      <a href="checkup.html" style="color: var(--accent-strong); font-weight: 700;">Free Money Checkup →</a>
+      <a href="runway.html">Financial Runway</a>
+      <a href="budget.html">Budget Breakdown</a>
+      <a href="debt-payoff.html">Debt Payoff</a>
+      <a href="credit-card.html">Credit Card Payoff</a>
+      <a href="net-worth.html">Net Worth</a>
+      <a href="spending-simulator.html">Spending Simulator</a>
+      <a href="invest.html">Investing Readiness</a>
+    </div>
+  </nav>
+
+
+  <main class="tool-page">
+    <div class="container">
+
+      <div class="tool-header">
+        <span class="eyebrow">Investing readiness</span>
+        <h1>Am I ready to invest — and how much?</h1>
+        <p>Before picking investments, make sure the money you invest won't be needed next month. Here's where you stand, using your own numbers, and the main kinds of investments worth knowing about.</p>
+      </div>
+
+      <div class="invest-top">
+        <!-- ── Readiness ladder ── -->
+        <div class="card">
+          <div class="card-header"><h3>Your checklist before investing</h3><span class="badge badge-teal">In this order</span></div>
+          <div class="card-body">
+            <div id="investEmpty" class="empty-state" style="padding:1.5rem 0.5rem;">
+              <p style="font-weight:650; color:var(--ink); margin-bottom:0.5rem;">We need a few numbers first</p>
+              <p style="margin-bottom:1.25rem;">The 60-second checkup is enough — your take-home pay, bills, cash and debts.</p>
+              <a href="checkup.html" class="btn btn-primary">Take the free checkup</a>
+            </div>
+            <div id="investKnown" hidden>
+              <ol class="ladder" id="ladder"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Safe to invest ── -->
+        <aside class="safe-card" id="safeCard">
+          <p class="stat-label">Safe to invest each month</p>
+          <div class="safe-big" id="safeMonthly">—</div>
+          <p class="safe-lump" id="safeLump"></p>
+          <p class="safe-summary" id="safeSummary">Add your numbers to see this.</p>
+          <p class="safe-match" id="safeMatch" hidden>Tip: if your employer matches retirement savings, contribute enough to get the full match first — even before the other steps are done.</p>
+          <p class="safe-foot">"Safe" means investing this wouldn't drop your cash below 3 months of spending. Money you may need within about 5 years generally belongs in savings, not stocks.</p>
+        </aside>
+      </div>
+
+      <!-- ── Asset classes ── -->
+      <section class="asset-section">
+        <div class="section-head" style="text-align:left; margin:0 0 1.75rem; max-width:48rem;">
+          <span class="eyebrow">Ideas to consider</span>
+          <h2>The main kinds of investments, in plain English</h2>
+          <p>No stock tips here — just what each kind of investment is, what it takes, and what can go wrong. Most people build on the first two before trying the rest.</p>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset t-green">
+            <div class="asset-head"><span class="badge badge-green">Good starting point</span></div>
+            <h3>Safe &amp; steady</h3>
+            <p class="asset-what">High-yield savings, CDs, Treasury bills and money market funds. Lower returns, but your balance doesn't drop.</p>
+            <dl class="asset-facts">
+              <div><dt>To start</dt><dd>$1+</dd></div>
+              <div><dt>Effort</dt><dd>Almost none</dd></div>
+              <div><dt>Get money out</dt><dd>Same day to a few months</dd></div>
+              <div><dt>Risk</dt><dd><span class="meter" style="--n:1" aria-label="Risk 1 of 5"></span></dd></div>
+            </dl>
+            <p class="asset-fit"><b>Good for:</b> your emergency fund and anything you'll need within ~5 years.</p>
+            <p class="asset-watch"><b>Watch out:</b> after inflation, returns can be close to zero. Bank deposits are FDIC-insured up to $250k.</p>
+          </article>
+
+          <article class="asset t-green">
+            <div class="asset-head"><span class="badge badge-green">Good starting point</span></div>
+            <h3>Index funds &amp; ETFs</h3>
+            <p class="asset-what">One purchase buys a small slice of hundreds of companies. The usual core of retirement accounts like a 401(k) or IRA.</p>
+            <dl class="asset-facts">
+              <div><dt>To start</dt><dd>$1+ at most brokerages</dd></div>
+              <div><dt>Effort</dt><dd>Low — set up and leave it</dd></div>
+              <div><dt>Get money out</dt><dd>A few days</dd></div>
+              <div><dt>Risk</dt><dd><span class="meter" style="--n:3" aria-label="Risk 3 of 5"></span></dd></div>
+            </dl>
+            <p class="asset-fit"><b>Good for:</b> long-term goals 5+ years away, especially retirement.</p>
+            <p class="asset-watch"><b>Watch out:</b> the US market has averaged roughly 10% a year over the long run, but has fallen 30–50% in bad years. You have to be able to sit through the drops.</p>
+          </article>
+
+          <article class="asset t-violet">
+            <div class="asset-head"><span class="badge badge-navy">Hands-on</span></div>
+            <h3>Individual stocks</h3>
+            <p class="asset-what">Owning shares of specific companies you pick yourself.</p>
+            <dl class="asset-facts">
+              <div><dt>To start</dt><dd>$1+ (fractional shares)</dd></div>
+              <div><dt>Effort</dt><dd>Ongoing research</dd></div>
+              <div><dt>Get money out</dt><dd>A few days</dd></div>
+              <div><dt>Risk</dt><dd><span class="meter" style="--n:4" aria-label="Risk 4 of 5"></span></dd></div>
+            </dl>
+            <p class="asset-fit"><b>Good for:</b> people who enjoy researching companies, with a small slice of their money.</p>
+            <p class="asset-watch"><b>Watch out:</b> most stock pickers — including professionals — trail a simple index fund over time. One company can go to zero.</p>
+          </article>
+
+          <article class="asset t-sun">
+            <div class="asset-head"><span class="badge badge-amber">Two very different routes</span></div>
+            <h3>Real estate</h3>
+            <p class="asset-what"><b>REITs</b> let you buy into property portfolios like a stock. <b>Rental property</b> means owning a home or unit and being the landlord.</p>
+            <dl class="asset-facts">
+              <div><dt>To start</dt><dd>REITs: $1+ · Rental: often 15–25% down</dd></div>
+              <div><dt>Effort</dt><dd>REITs: none · Rental: a part-time job</dd></div>
+              <div><dt>Get money out</dt><dd>REITs: days · Rental: months</dd></div>
+              <div><dt>Risk</dt><dd><span class="meter" style="--n:3" aria-label="Risk 3 of 5"></span></dd></div>
+            </dl>
+            <p class="asset-fit"><b>Good for:</b> rental income and long-term growth; rentals suit people handy with repairs and tenants.</p>
+            <p class="asset-watch"><b>Watch out:</b> vacancies, repairs and borrowed money cut both ways. Many new landlords underestimate costs by leaving out empty months and big repairs.</p>
+          </article>
+
+          <article class="asset t-coral">
+            <div class="asset-head"><span class="badge badge-red">High risk</span></div>
+            <h3>Investing in someone else's business</h3>
+            <p class="asset-what">Putting money into a friend's company, a local business, or a startup through a regulated crowdfunding site.</p>
+            <dl class="asset-facts">
+              <div><dt>To start</dt><dd>Often $100–$25k+</dd></div>
+              <div><dt>Effort</dt><dd>Research up front, then little</dd></div>
+              <div><dt>Get money out</dt><dd>Often years — sometimes never</dd></div>
+              <div><dt>Risk</dt><dd><span class="meter" style="--n:5" aria-label="Risk 5 of 5"></span></dd></div>
+            </dl>
+            <p class="asset-fit"><b>Good for:</b> money you could lose entirely without it changing your life.</p>
+            <p class="asset-watch"><b>Watch out:</b> most young businesses don't survive, and you usually can't sell your stake when you want to. Get the terms in writing.</p>
+          </article>
+
+          <article class="asset t-sky">
+            <div class="asset-head"><span class="badge badge-navy">Highest effort</span></div>
+            <h3>Starting your own business</h3>
+            <p class="asset-what">Investing your money — and your time — in something you run yourself, from a side hustle to a full-time company.</p>
+            <dl class="asset-facts">
+              <div><dt>To start</dt><dd>Anywhere from $0 to a lot</dd></div>
+              <div><dt>Effort</dt><dd>All of it</dd></div>
+              <div><dt>Get money out</dt><dd>Hard until it's profitable</dd></div>
+              <div><dt>Risk</dt><dd><span class="meter" style="--n:5" aria-label="Risk 5 of 5"></span></dd></div>
+            </dl>
+            <p class="asset-fit"><b>Good for:</b> building income you control. Starting as a side business keeps your paycheck as a safety net.</p>
+            <p class="asset-watch"><b>Watch out:</b> about 1 in 5 new US businesses close within a year (BLS). If you'd quit your job for it, know your runway first.</p>
+            <a href="runway.html" class="ladder-link">How long could I last with no paycheck? →</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Coming next ── -->
+      <section class="coming-box">
+        <div>
+          <span class="eyebrow" style="color:var(--accent);">Coming next</span>
+          <h2>Investing calculators</h2>
+          <ul class="coming-list">
+            <li><b>Rental property:</b> real monthly cash flow after vacancies and repairs</li>
+            <li><b>Start a business:</b> how many months you'd last at $0 revenue</li>
+            <li><b>Long-term growth:</b> what $X a month becomes — including the bad years</li>
+          </ul>
+        </div>
+        <form class="email-form coming-form" name="invest-updates" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleNotify(event)">
+          <input type="hidden" name="form-name" value="invest-updates" />
+          <input type="text" name="bot-field" style="display:none" tabindex="-1" autocomplete="off" />
+          <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address" />
+          <button type="submit" class="btn btn-primary">Tell me when they're ready</button>
+          <p class="email-disclaimer" id="notifyMsg">Only your email is sent — never your numbers.</p>
+        </form>
+      </section>
+
+      <p class="disclaimer" style="margin-top:2rem; max-width:52rem;">For education only — not investment advice. We don't recommend specific stocks, funds, properties or businesses, and we're not paid by anyone mentioned here. Historical returns don't guarantee future results. Consider talking to a fee-only fiduciary adviser before making big decisions.</p>
+    </div>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-logo">TechSavy<span>Money</span></div>
+        <div class="footer-links">
+          <a href="checkup.html">Money Checkup</a>
+          <a href="runway.html">Financial Runway</a>
+          <a href="budget.html">Budget</a>
+          <a href="debt-payoff.html">Debt Payoff</a>
+          <a href="credit-card.html">Credit Card</a>
+          <a href="net-worth.html">Net Worth</a>
+          <a href="spending-simulator.html">Simulator</a>
+          <a href="invest.html">Investing</a>
+        </div>
+        <p class="footer-copy">For educational purposes only. Not financial advice.</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+    <input name="bot-field" />
+    <input name="type" />
+    <input name="message" />
+    <input name="email" />
+    <input name="page" />
+  </form>
+
+  <script src="js/analytics.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/transfer.js"></script>
+  <script src="js/tsm-ui.js"></script>
+  <script src="js/checkup.js"></script>
+  <script src="js/invest.js"></script>
+  <script>
+    function toggleNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+    function handleNotify(e) {
+      e.preventDefault();
+      var form = e.target, msg = document.getElementById('notifyMsg');
+      fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(form)).toString(),
+      }).then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        form.querySelector('input[type=email]').disabled = true;
+        form.querySelector('button').disabled = true;
+        msg.textContent = '✓ Thanks — we’ll email you once, when they launch.';
+      }).catch(function () { msg.textContent = 'That didn’t go through. Please try again in a moment.'; });
+    }
+  </script>
+</body>
+</html>
