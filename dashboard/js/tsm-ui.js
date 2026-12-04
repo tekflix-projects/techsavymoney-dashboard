@@ -585,7 +585,10 @@
     if (incoming) showScenarioBanner(incoming, adopted);
     showImportedBanner(imported);
 
-    const anchor = document.querySelector('[data-tsm-banner]')
+    // A page can give the summary strip and import bar their own slot
+    // (data-tsm-tools) so they don't sit between the header and the result.
+    const anchor = document.querySelector('[data-tsm-tools]')
+      ?? document.querySelector('[data-tsm-banner]')
       ?? document.querySelector('.tool-header');
     const renderSummary = anchor ? mountSummary(anchor) : () => {};
     if (anchor && TOOL) {
@@ -616,4 +619,34 @@
   } else {
     init();
   }
+})();
+
+/* ─── Scroll reveal ──────────────────────────────────────────────
+ * Cards below the fold fade up as they arrive. Only elements that start
+ * off-screen are hidden, so nothing visible on load ever blinks, and
+ * the whole thing is skipped for reduced-motion users or old browsers. */
+(() => {
+  'use strict';
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const run = () => {
+    const targets = document.querySelectorAll(
+      '.q-card, .step-card, .why, .asset, .signature-box, .runway-grid > .card, .tool-layout .card, .coming-box');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    let i = 0;
+    for (const el of targets) {
+      if (el.getBoundingClientRect().top < window.innerHeight) continue;
+      el.classList.add('reveal');
+      el.style.transitionDelay = `${(i++ % 3) * 70}ms`;
+      io.observe(el);
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+  else run();
 })();

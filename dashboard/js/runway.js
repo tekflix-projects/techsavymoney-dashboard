@@ -278,60 +278,71 @@ function buildLeverage(input) {
   const base = survivalMonths(input);
   if (base >= HORIZON) return [];
 
+  // Each move is a transform, not a precomputed input, so the what-if
+  // panel can stack several of them on top of each other.
   const candidates = [];
-  const withDiscretionary = (delta) => ({ ...input, discretionary: Math.max(0, input.discretionary + delta) });
+  const cutDiscretionary = (amount) => (inp) => ({ ...inp, discretionary: Math.max(0, inp.discretionary - amount) });
 
   for (const id of DISCRETIONARY_IDS) {
-    const amount = input.categories[id];
+    const amount = Number(input.categories[id]) || 0;
     if (amount <= 0) continue;
     candidates.push({
+      key: `cut:${id}`,
       label: `Cut ${LABELS[id].toLowerCase()} entirely`,
       cost: amount,
       kind: 'cut',
-      input: withDiscretionary(-amount),
+      apply: cutDiscretionary(amount),
     });
   }
 
   if (input.discretionary > 0) {
     candidates.push({
+      key: 'cut:all',
       label: 'Cut every discretionary category',
       cost: input.discretionary,
       kind: 'cut',
+      group: 'cut-all',
       note: 'The full austerity scenario.',
-      input: withDiscretionary(-input.discretionary),
+      apply: cutDiscretionary(input.discretionary),
     });
   }
 
   if (input.cardApr > 0 && input.cardBalance > 0) {
     candidates.push({
+      key: 'card:0apr',
       label: 'Move the card to a 0% balance transfer',
       cost: 0,
       kind: 'restructure',
       note: 'Stops the balance compounding while you draw on it.',
-      input: { ...input, cardApr: 0 },
+      apply: (inp) => ({ ...inp, cardApr: 0 }),
     });
   }
 
-  if (input.categories.housing > 0) {
-    const saved = input.categories.housing * 0.2;
+  if ((Number(input.categories.housing) || 0) > 0) {
+    const saved = Number(input.categories.housing) * 0.2;
     candidates.push({
+      key: 'housing:20',
       label: 'Reduce housing cost by 20%',
       cost: saved,
       kind: 'cut',
       note: 'A roommate, a renegotiation, or a smaller place.',
-      input: { ...input, essential: Math.max(0, input.essential - saved) },
+      apply: (inp) => ({ ...inp, essential: Math.max(0, inp.essential - saved) }),
     });
   }
 
   for (const amount of [1000, 2500]) {
     candidates.push({
+      key: `buffer:${amount}`,
       label: `Build a ${money(amount)} cash buffer`,
       cost: 0,
       kind: 'build',
+      group: 'buffer',
       note: `${money(amount)} set aside before anything goes wrong.`,
-      input: { ...input, cashBuckets: [...input.cashBuckets, { key: 'buffer', label: 'Buffer', amount }] },
+      apply: (inp) => ({ ...inp, cashBuckets: [...inp.cashBuckets, { key: 'buffer', label: 'Buffer', amount }] }),
     });
   }
+
+  for (const c of candidates) c.input = c.apply(input);
 
   return candidates
     .map((c) => {
@@ -350,7 +361,42 @@ function buildLeverage(input) {
     .slice(0, 6);
 }
 
+/** Stack several moves. "Cut everything" makes the single-category cuts
+ *  redundant, and only one buffer size can apply at a time. */
+function applyMoves(input, moves) {
+  const hasAll = moves.some((m) => m.group === 'cut-all');
+  const buffers = moves.filter((m) => m.group === 'buffer');
+  const keepBuffer = buffers.length ? buffers[buffers.length - 1] : null;
+  return moves
+    .filter((m) => !(hasAll && m.kind === 'cut' && m.key.startsWith('cut:') && m.group !== 'cut-all'))
+    .filter((m) => m.group !== 'buffer' || m === keepBuffer)
+    .reduce((inp, m) => m.apply(inp), input);
+}
+
 /* ── Rendering ───────────────────────────────────────────────────── */
+
+/* ── Motion helpers ──────────────────────────────────────────────── */
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let shownMonths = null;
+
+/** Count the headline up/down to its new value instead of snapping. */
+function countTo(el, months) {
+  const target = months;
+  const from = shownMonths;
+  shownMonths = target;
+  const animatable = target !== null && from !== null && target >= 1 && target < 24 && from >= 1 && from < 24;
+  if (!animatable || reducedMotion()) { el.textContent = monthsLabel(target); return; }
+  const start = performance.now();
+  const dur = 650;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = monthsLabel(from + (target - from) * eased);
+    if (t < 1 && shownMonths === target) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 const TONE_STYLE = {
   start:  { dot: 'var(--navy)',  icon: '●' },
@@ -367,7 +413,7 @@ function renderHeadline(input, result) {
   const subEl = document.getElementById('runwaySub');
   const badge = document.getElementById('runwayBadge');
 
-  bigEl.textContent = monthsLabel(months);
+  countTo(bigEl, months);
 
   if (months === null) {
     bigEl.className = 'runway-big positive';
@@ -429,9 +475,120 @@ function renderTimeline(events, shortfallAt) {
   document.getElementById('firstBreakNote').classList.toggle('hidden', shortfallAt === null);
 }
 
+/* ── The runway strip ────────────────────────────────────────────
+ * One bar, left to right in months: cash, then credit, then the danger
+ * zone after the first missed bill. A ghost marker shows where the
+ * selected what-if moves would push the end. */
+
+function renderStrip(input, result, whatIf) {
+  const host = document.getElementById('runwayStrip');
+  if (!host) return;
+  host.replaceChildren();
+
+  const end = result.shortfallAt;
+  const alt = whatIf ? whatIf.shortfallAt : undefined;
+  const furthest = Math.max(end ?? HORIZON, alt === undefined ? 0 : (alt ?? HORIZON));
+  const span = Math.min(36, Math.max(6, Math.ceil((end === null ? 12 : furthest) + 3)));
+  const pct = (m) => `${Math.max(0, Math.min(100, (m / span) * 100))}%`;
+
+  const bar = document.createElement('div');
+  bar.className = 'strip-bar';
+  const cashEnd = result.creditStartedAt ?? end ?? span;
+  const seg = (cls, from, to, label) => {
+    if (to <= from) return;
+    const d = document.createElement('div');
+    d.className = `strip-seg ${cls}`;
+    d.style.left = pct(from);
+    d.style.width = `calc(${pct(to)} - ${pct(from)})`;
+    d.title = label;
+    bar.append(d);
+  };
+  seg('is-cash', 0, Math.min(cashEnd, span), 'Living on cash');
+  if (result.creditStartedAt !== null) seg('is-credit', result.creditStartedAt, Math.min(end ?? span, span), 'Living on the credit card');
+  if (end !== null) seg('is-danger', end, span, 'Bills going unpaid');
+
+  const marker = (at, cls, text) => {
+    if (at === null || at === undefined || at > span) return;
+    const m = document.createElement('div');
+    m.className = `strip-marker ${cls}`;
+    m.style.left = pct(at);
+    const t = document.createElement('span');
+    t.textContent = text;
+    m.append(t);
+    bar.append(m);
+  };
+  const hasInfo = input.continuingMonths > 0 && input.continuingIncome > 0;
+  if (hasInfo) marker(input.continuingMonths, 'is-info', '');
+  if (end !== null) marker(end, 'is-end', `First missed bill · ${monthStamp(end)}`);
+  if (whatIf && alt !== end) marker(alt === null ? span : alt, 'is-ghost', alt === null ? 'With your moves: 10+ yrs' : `With your moves · ${monthsLabel(alt)}`);
+
+  const ticks = document.createElement('div');
+  ticks.className = 'strip-ticks';
+  const every = span <= 12 ? 1 : span <= 24 ? 3 : 6;
+  for (let m = 0; m <= span; m += every) {
+    const tk = document.createElement('span');
+    tk.style.left = pct(m);
+    tk.textContent = m === 0 ? 'Today' : `${m}`;
+    ticks.append(tk);
+  }
+
+  const legend = document.createElement('div');
+  legend.className = 'strip-legend';
+  for (const [cls, text] of [['is-cash', 'Cash'], ['is-credit', 'Credit card'], ['is-danger', 'Bills unpaid']]) {
+    const i = document.createElement('span');
+    i.className = cls;
+    i.textContent = text;
+    legend.append(i);
+  }
+  if (hasInfo) {
+    const i = document.createElement('span');
+    i.className = 'is-info';
+    i.textContent = `Other income ends · month ${input.continuingMonths}`;
+    legend.append(i);
+  }
+  host.append(bar, ticks, legend);
+}
+
+/* ── What-if: stackable moves ────────────────────────────────────── */
+
+const selectedMoves = new Set();
+let lastInput = null;
+let lastOptions = [];
+
+function whatIfResult() {
+  if (!lastInput) return null;
+  const moves = lastOptions.filter((o) => selectedMoves.has(o.key));
+  if (moves.length === 0) return null;
+  return simulate(applyMoves(lastInput, moves));
+}
+
+function renderWhatIf(baseResult) {
+  const box = document.getElementById('whatIfResult');
+  if (!box) return;
+  const wi = whatIfResult();
+  box.classList.toggle('is-active', Boolean(wi));
+  if (!wi) {
+    box.textContent = 'Tap any move below to try it. Stack as many as you like.';
+    return;
+  }
+  const before = baseResult.shortfallAt;
+  const after = wi.shortfallAt;
+  const gain = (after ?? HORIZON) - (before ?? HORIZON);
+  box.replaceChildren();
+  const strong = document.createElement('strong');
+  strong.textContent = `${monthsLabel(before)} → ${monthsLabel(after)}`;
+  const n = selectedMoves.size;
+  box.append(`With ${n} move${n === 1 ? '' : 's'}: `, strong,
+    after === null ? ' — your cash outlasts the scenario.' : ` (+${gain.toFixed(1)} months, to ${monthStamp(after)})`);
+}
+
 function renderLeverage(options) {
   const container = document.getElementById('leverage');
   container.replaceChildren();
+  lastOptions = options;
+  for (const key of [...selectedMoves]) {
+    if (!options.some((o) => o.key === key)) selectedMoves.delete(key);
+  }
 
   if (options.length === 0) {
     const empty = document.createElement('p');
@@ -443,8 +600,10 @@ function renderLeverage(options) {
 
   const best = options[0];
   options.forEach((o, i) => {
-    const row = document.createElement('div');
+    const row = document.createElement('button');
+    row.type = 'button';
     row.className = 'leverage-row' + (i === 0 ? ' leverage-best' : '');
+    row.setAttribute('aria-pressed', String(selectedMoves.has(o.key)));
 
     const rank = document.createElement('div');
     rank.className = 'leverage-rank';
@@ -461,7 +620,6 @@ function renderLeverage(options) {
     meta.className = 'leverage-meta';
     const bits = [];
     if (o.cost > 0) bits.push(`${money(o.cost)}/mo`);
-    if (o.efficiency !== null && o.efficiency > 0) bits.push(`${o.efficiency.toFixed(2)} mo per $100/mo`);
     if (o.note) bits.push(o.note);
     meta.textContent = bits.join(' · ');
     body.append(meta);
@@ -477,6 +635,24 @@ function renderLeverage(options) {
     fill.style.width = `${Math.max(4, (o.gain / best.gain) * 100)}%`;
     bar.append(fill);
     body.append(bar);
+
+    row.addEventListener('click', () => {
+      if (selectedMoves.has(o.key)) selectedMoves.delete(o.key);
+      else {
+        // One buffer size at a time.
+        if (o.group === 'buffer') {
+          for (const other of options) if (other.group === 'buffer') selectedMoves.delete(other.key);
+        }
+        selectedMoves.add(o.key);
+      }
+      for (const btn of container.querySelectorAll('.leverage-row')) {
+        const opt = options[[...container.children].indexOf(btn)];
+        btn.setAttribute('aria-pressed', String(selectedMoves.has(opt.key)));
+      }
+      const base = simulate(lastInput);
+      renderWhatIf(base);
+      renderStrip(lastInput, base, whatIfResult());
+    });
 
     row.append(rank, body, gain);
     container.append(row);
@@ -497,10 +673,10 @@ function renderChart(result) {
       labels,
       datasets: [
         { label: 'Cash on hand', data: series.map((p) => p.cash),
-          borderColor: '#0E9C84', backgroundColor: 'rgba(14,156,132,0.14)',
+          borderColor: '#00B386', backgroundColor: 'rgba(0,179,134,0.14)',
           borderWidth: 2.5, tension: 0.25, fill: true, pointRadius: 0, pointHoverRadius: 5 },
         { label: 'Credit still available', data: series.map((p) => p.headroom),
-          borderColor: '#D68C2A', backgroundColor: 'rgba(214,140,42,0.10)',
+          borderColor: '#F5A300', backgroundColor: 'rgba(245,163,0,0.10)',
           borderWidth: 2.5, tension: 0.25, fill: true, pointRadius: 0, pointHoverRadius: 5,
           borderDash: [5, 4] },
       ],
@@ -586,9 +762,12 @@ function update() {
   }
 
   const result = simulate(input);
+  lastInput = input;
   renderHeadline(input, result);
   renderTimeline(buildTimeline(input, result), result.shortfallAt);
   renderLeverage(buildLeverage(input));
+  renderWhatIf(result);
+  renderStrip(input, result, whatIfResult());
   renderBreakdown(input, result);
   renderChart(result);
 }
