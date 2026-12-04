@@ -1,0 +1,3 @@
+# Cloudflare Pages redirects. The runway tool shipped briefly as
+# /resilience.html; shared links (and their #fragments) still land right.
+/resilience.html  /runway  301

@@ -295,7 +295,7 @@
       <div class="email-box">
         <h2>New tools, straight to your inbox</h2>
         <p>One short email when we ship something new. No tips-of-the-day, no spam, unsubscribe any time.</p>
-        <form class="email-form" name="updates" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleEmailSubmit(event)">
+        <form class="email-form" name="updates" method="POST" onsubmit="handleEmailSubmit(event)">
           <input type="hidden" name="form-name" value="updates" />
           <input type="text" name="bot-field" style="display:none" tabindex="-1" autocomplete="off" />
           <input type="email" name="email" id="emailInput" placeholder="you@example.com" required aria-label="Email address" />
@@ -332,15 +332,6 @@
     </div>
   </footer>
 
-  <!-- Netlify Forms registration — required for feedback widget to submit correctly -->
-  <form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
-    <input name="bot-field" />
-    <input name="type" />
-    <input name="message" />
-    <input name="email" />
-    <input name="page" />
-  </form>
-
   <script src="js/analytics.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/store.js"></script>
@@ -353,14 +344,14 @@
       document.getElementById('mobileNav').classList.toggle('open');
     }
 
-    // Real capture through Netlify Forms — the old handler only pretended.
+    // Saved by our own /api/form endpoint on Cloudflare.
     function handleEmailSubmit(e) {
       e.preventDefault();
       var form = e.target;
       var ok = document.getElementById('emailSuccess');
       var bad = document.getElementById('emailError');
       bad.classList.add('hidden');
-      fetch('/', {
+      fetch('/api/form', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(new FormData(form)).toString(),
