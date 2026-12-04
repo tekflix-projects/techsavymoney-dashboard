@@ -96,6 +96,8 @@
       if (success)  success.classList.add('hidden');
       if (ta)    { ta.value = ''; ta.classList.remove('error'); }
       if (email) email.value = '';
+      var sendBtn = document.getElementById('feedback-submit');
+      if (sendBtn) sendBtn.textContent = 'Send Message';
       currentType = 'feedback';
       document.querySelectorAll('.feedback-type-btn').forEach(function (b, i) {
         b.classList.toggle('active', i === 0);
@@ -117,7 +119,7 @@
     var email   = emailEl ? emailEl.value.trim() : '';
     var page    = window.location.pathname || '/';
 
-    fetch('/', {
+    fetch('/api/form', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -129,8 +131,16 @@
         'page':    page
       }).toString()
     })
-    .then(showSuccess)
-    .catch(showSuccess);
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      showSuccess();
+    })
+    .catch(showFailure);
+  }
+
+  function showFailure() {
+    var btn = document.getElementById('feedback-submit');
+    if (btn) btn.textContent = 'Couldn’t send — try again';
   }
 
   function showSuccess() {

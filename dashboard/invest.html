@@ -196,7 +196,7 @@
             <li><b>Long-term growth:</b> what $X a month becomes — including the bad years</li>
           </ul>
         </div>
-        <form class="email-form coming-form" name="invest-updates" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleNotify(event)">
+        <form class="email-form coming-form" name="invest-updates" method="POST" onsubmit="handleNotify(event)">
           <input type="hidden" name="form-name" value="invest-updates" />
           <input type="text" name="bot-field" style="display:none" tabindex="-1" autocomplete="off" />
           <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address" />
@@ -229,15 +229,6 @@
     </div>
   </footer>
 
-
-  <form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
-    <input name="bot-field" />
-    <input name="type" />
-    <input name="message" />
-    <input name="email" />
-    <input name="page" />
-  </form>
-
   <script src="js/analytics.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/store.js"></script>
@@ -251,7 +242,7 @@
     function handleNotify(e) {
       e.preventDefault();
       var form = e.target, msg = document.getElementById('notifyMsg');
-      fetch('/', {
+      fetch('/api/form', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(new FormData(form)).toString(),
