@@ -1,11 +1,14 @@
+# Hosting moved to Cloudflare Pages (project "techsavymoney") on 2026-12-04.
+# This file only keeps the old Netlify address forwarding visitors, old
+# links and shared scenarios (#fragments survive) to the real site.
+# Netlify builds are stopped; this is the last Netlify deploy.
+
 [build]
   publish = "dashboard"
   command = ""
 
-# The runway tool shipped briefly as /resilience.html. Any link already
-# in the wild — including a shared scenario, whose fragment survives a
-# redirect — should still land in the right place.
 [[redirects]]
-  from = "/resilience.html"
-  to = "/runway.html"
+  from = "/*"
+  to = "https://techsavymoney.com/:splat"
   status = 301
+  force = true
