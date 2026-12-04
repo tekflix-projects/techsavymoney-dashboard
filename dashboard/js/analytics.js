@@ -18,7 +18,9 @@
  * product's central claim breaks. Don't.
  *
  * ── Setup ─────────────────────────────────────────────────────────
- * dash.cloudflare.com → Web Analytics → Add a site → copy the token
+ * dash.cloudflare.com → Web Analytics → techsavymoney.com (mode: "Enable
+ * with JS Snippet installation" — NOT automatic injection, which would
+ * bypass this file and the privacy panel's disclosure) → copy the token
  * out of the snippet it shows, and paste it below. Empty means no
  * beacon loads at all, which is the safe default.
  * ──────────────────────────────────────────────────────────────── */
@@ -26,7 +28,8 @@
 (() => {
   'use strict';
 
-  const BEACON_TOKEN = '';   // ← paste the Cloudflare token here
+  // Public site token (it ships in every page by design — not a secret).
+  const BEACON_TOKEN = '362aebea237b4bc4a66067e4a44e9744';
 
   // Expose it so the privacy panel can describe reality rather than a
   // hard-coded assumption about whether counting is switched on.
