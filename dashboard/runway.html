@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Financial Runway — TechSavyMoney</title>
-  <meta name="description" content="Your financial runway: how many months you could cover everything if your income stopped, where it runs out, what gives way first, and the single change that extends it most. No signup, no bank linking." />
+  <meta name="description" content="See exactly what happens if your income stops: how many months your money lasts, which bill breaks first, and the moves that buy you the most time. Private, no login." />
   <script>
     /* Applied before first paint so the page never flashes the wrong theme. */
     try {
@@ -57,63 +57,111 @@
     <div class="container">
 
       <div class="tool-header">
-        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
-          <a href="index.html" style="color:var(--text-muted); font-size:0.875rem;">← All Tools</a>
-        </div>
-        <h1>Financial Runway</h1>
-        <p>How many months you could keep covering everything if your income stopped — and the single change that extends it most. Every other tool here assumes things go according to plan. This one doesn't.</p>
+        <span class="eyebrow">Financial Runway</span>
+        <h1>If your paycheck stopped tomorrow, what happens next?</h1>
+        <p>Most calculators stop at "you have X months." This one shows the order things give way — when the card takes over, which bill goes unpaid first, what follows — and the moves that buy you the most time, re-run on your numbers.</p>
       </div>
 
-      <div class="tool-layout">
+      <div id="runwayEmpty" class="card">
+        <div class="card-body">
+          <div class="empty-state">
+            <p style="font-size:1.0625rem; font-weight:650; color:var(--ink); margin-bottom:0.5rem;">Nothing to model yet</p>
+            <p style="margin-bottom:1.25rem;">The quickest way in is the 60-second checkup. Or add your cash in <a href="net-worth.html">Net Worth</a> and your spending in <a href="budget.html">Budget</a>.</p>
+            <a href="checkup.html" class="btn btn-primary">Take the 60-second checkup</a>
+          </div>
+        </div>
+      </div>
 
-        <!-- ── Left: the scenario ── -->
-        <div class="panel">
+      <div id="runwayResults" class="hidden">
+
+        <!-- ── Hero: the number and the strip ── -->
+        <section class="runway-hero">
+          <div class="runway-hero-top">
+            <div>
+              <p class="stat-label">Your runway</p>
+              <div class="runway-big" id="runwayBig">—</div>
+              <span class="badge badge-navy" id="runwayBadge">&nbsp;</span>
+            </div>
+            <p class="runway-sub" id="runwaySub"></p>
+          </div>
+          <div class="runway-strip" id="runwayStrip" aria-label="Runway timeline: cash, then credit, then unpaid bills"></div>
+          <div data-tsm-share></div>
+        </section>
+
+        <div class="runway-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>What breaks first</h3>
+              <span class="badge badge-red">In order</span>
+            </div>
+            <div class="card-body">
+              <div id="timeline" class="timeline"></div>
+              <p class="field-hint hidden" id="firstBreakNote" style="margin-top:1rem;">
+                Timings after the first missed payment reflect how lenders generally
+                behave — nothing reaches a credit bureau before 30 days, and
+                repossession or foreclosure processes typically open up around 90.
+                Typical cases, not guarantees.
+              </p>
+            </div>
+          </div>
 
           <div class="card">
             <div class="card-header">
-              <h3>The Scenario</h3>
+              <h3>What if…</h3>
+              <span class="badge badge-teal">Months gained</span>
             </div>
             <div class="card-body">
-              <p class="runway-muted" style="margin-bottom:1.25rem;">
-                Your cash, spending, and debts come from the other tools. Two more
-                numbers sharpen the picture.
-              </p>
+              <p class="whatif-result" id="whatIfResult">Tap any move below to try it.</p>
+              <div id="leverage"></div>
+              <p class="field-hint" style="margin-top:1rem;">Each move is re-simulated against your numbers and ranked by the time it buys — not by how much it saves.</p>
+            </div>
+          </div>
+        </div>
 
+        <div class="card">
+          <div class="card-header"><h3>Cash and credit over time</h3></div>
+          <div class="card-body">
+            <canvas id="runwayChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Fine-tune ── -->
+      <section class="runway-tune">
+        <h2>Fine-tune the scenario</h2>
+        <div data-tsm-tools></div>
+        <div style="height:1rem"></div>
+        <div class="runway-grid">
+          <div class="card">
+            <div class="card-header"><h3>If income doesn't stop cold</h3></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="continuingIncome">Income that keeps coming (per month)</label>
+                <div class="input-prefix">
+                  <span>$</span>
+                  <input type="number" id="continuingIncome" data-tsm="shock.continuingIncome" placeholder="0" min="0" />
+                </div>
+                <p class="field-hint">Severance, unemployment benefits, a partner's paycheck, freelance work.</p>
+              </div>
+              <div class="form-group">
+                <label for="continuingMonths">For how many months</label>
+                <input type="number" id="continuingMonths" data-tsm="shock.continuingMonths" placeholder="0" min="0" max="120" />
+                <p class="field-hint">Unemployment benefits typically run 26 weeks (about 6 months) in most states.</p>
+              </div>
               <div class="form-group">
                 <label for="cardLimit">Total credit card limit</label>
                 <div class="input-prefix">
                   <span>$</span>
-                  <input type="number" id="cardLimit" data-tsm="card.limit"
-                         placeholder="0" min="0" />
+                  <input type="number" id="cardLimit" data-tsm="card.limit" placeholder="0" min="0" />
                 </div>
-                <p class="field-hint">Credit is the last thing standing between you and a missed payment — so the engine needs to know how much there is.</p>
-              </div>
-
-              <p class="section-label" style="margin-top:1.5rem;">If income doesn't stop cold</p>
-
-              <div class="form-group">
-                <label for="continuingIncome">Income that keeps coming</label>
-                <div class="input-prefix">
-                  <span>$</span>
-                  <input type="number" id="continuingIncome" data-tsm="shock.continuingIncome"
-                         placeholder="0" min="0" />
-                </div>
-                <p class="field-hint">Severance, unemployment benefits, a partner's paycheck, freelance work.</p>
-              </div>
-
-              <div class="form-group">
-                <label for="continuingMonths">For how many months</label>
-                <input type="number" id="continuingMonths" data-tsm="shock.continuingMonths"
-                       placeholder="0" min="0" max="120" />
-                <p class="field-hint">Unemployment benefits typically run 26 weeks (about 6 months) in most states.</p>
+                <p class="field-hint">Credit is the last thing between you and a missed payment, so the engine needs to know how much there is.</p>
               </div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <h3>What You Burn</h3>
-              <span class="badge badge-navy" id="runwayBadgeMini">Monthly</span>
+              <h3>What you burn each month</h3>
             </div>
             <div class="card-body">
               <div id="burnBreakdown"></div>
@@ -121,85 +169,13 @@
                 Pulled from your Budget. Savings contributions are left out — nobody
                 keeps funding a 401k while unemployed. Retirement accounts are left
                 out of your cash too: cashing one out early costs roughly a third in
-                tax and penalty, which turns a rough patch into a permanent setback.
+                tax and penalty.
               </p>
             </div>
           </div>
-
         </div>
+      </section>
 
-        <!-- ── Right: the answer ── -->
-        <div class="panel">
-
-          <div id="runwayEmpty" class="card">
-            <div class="card-body">
-              <div class="empty-state">
-                <p style="font-size:1.0625rem; font-weight:600; color:var(--navy); margin-bottom:0.5rem;">
-                  Nothing to model yet
-                </p>
-                <p>
-                  Add your cash in <a href="net-worth.html">Net Worth</a> and your spending in
-                  <a href="budget.html">Budget</a> — takes about four minutes — and your
-                  runway works itself out here.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div id="runwayResults" class="hidden">
-
-            <div class="card runway-headline">
-              <div class="card-body" style="text-align:center;">
-                <p class="stat-label">Your runway</p>
-                <div class="runway-big" id="runwayBig">—</div>
-                <span class="badge badge-navy" id="runwayBadge">&nbsp;</span>
-                <p class="runway-sub" id="runwaySub"></p>
-                <div data-tsm-share></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <h3>How It Plays Out</h3>
-              </div>
-              <div class="card-body">
-                <div id="timeline" class="timeline"></div>
-                <p class="field-hint hidden" id="firstBreakNote" style="margin-top:1rem;">
-                  Timings after the first missed payment reflect how lenders generally
-                  behave — nothing reaches a credit bureau before 30 days, and
-                  repossession or foreclosure processes typically open up around 90.
-                  Typical cases, not guarantees.
-                </p>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <h3>What Extends It Most</h3>
-                <span class="badge badge-teal">Months gained</span>
-              </div>
-              <div class="card-body">
-                <p class="runway-muted" style="margin-bottom:1.25rem;">
-                  Every change below was re-simulated against <em>your</em> numbers and
-                  ranked by how much runway it actually buys — not by how much it saves.
-                </p>
-                <div id="leverage"></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <h3>Cash and Credit Over Time</h3>
-              </div>
-              <div class="card-body">
-                <canvas id="runwayChart" height="200"></canvas>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
     </div>
   </main>
 

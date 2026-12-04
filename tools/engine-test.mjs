@@ -86,3 +86,26 @@ t('label formats sub-month as weeks', monthsLabel(0.5).includes('weeks'), months
 t('label formats long spans as years', monthsLabel(30).includes('years'), monthsLabel(30));
 
 console.log('\nScenario: ' + monthsLabel(r.shortfallAt) + ' until the first missed payment.');
+
+// ── What-if stacking (runway flagship) ──
+{
+  const mod2 = new Function(core + `return { buildLeverage, applyMoves, survivalMonths };`)();
+  const opts = mod2.buildLeverage(base);
+  const one = opts[0];
+  const two = opts.filter((o) => o.group !== 'cut-all').slice(0, 2);
+  const stacked = mod2.survivalMonths(mod2.applyMoves(base, two));
+  t('stacking two moves beats either alone',
+    stacked >= Math.max(...two.map((o) => mod2.survivalMonths(o.input))) - 1e-9,
+    `${stacked.toFixed(2)} mo`);
+  const all = opts.find((o) => o.key === 'cut:all');
+  const dining = opts.find((o) => o.key === 'cut:dining');
+  if (all && dining) {
+    t('"cut everything" absorbs single cuts (no double count)',
+      Math.abs(mod2.survivalMonths(mod2.applyMoves(base, [all, dining])) - mod2.survivalMonths(all.input)) < 1e-9);
+  }
+  const b1 = opts.find((o) => o.key === 'buffer:1000'), b2 = opts.find((o) => o.key === 'buffer:2500');
+  if (b1 && b2) {
+    t('only one buffer applies', Math.abs(mod2.survivalMonths(mod2.applyMoves(base, [b1, b2])) - mod2.survivalMonths(b2.input)) < 1e-9);
+  }
+  t('applyMoves with nothing is identity', mod2.survivalMonths(mod2.applyMoves(base, [])) === mod2.survivalMonths(base));
+}
