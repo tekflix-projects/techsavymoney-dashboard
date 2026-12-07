@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>TechSavyMoney — Money questions, answered in plain English</title>
-  <meta name="description" content="Free, private money tools that answer the questions that matter: how long you'd last without a paycheck, where your money goes, and the fastest way out of debt. No login, no bank linking." />
+  <title>TechSavyMoney — Financial intelligence for smarter money moves</title>
+  <meta name="description" content="Practical financial intelligence and private, free money tools: your financial runway, budget, debt payoff and investing readiness — no login, no bank linking. Financial literacy before financial freedom." />
   <script>
     /* Applied before first paint so the page never flashes the wrong theme. */
     try {
@@ -15,103 +15,93 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400..700&family=Manrope:wght@400..800&display=swap" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body data-tool="home">
 
-  <!-- ── Navbar ── -->
   <nav class="navbar">
     <div class="container">
-      <a href="index.html" class="nav-logo">TechSavy<span>Money</span></a>
+      <a href="index.html" class="nav-logo" aria-label="TechSavyMoney home">TechSavy<span>Money</span></a>
       <div class="nav-links">
-        <a href="runway.html">Runway</a>
-        <a href="budget.html">Budget</a>
-        <a href="debt-payoff.html">Debt Payoff</a>
-        <a href="credit-card.html">Credit Card</a>
-        <a href="net-worth.html">Net Worth</a>
-        <a href="spending-simulator.html">Simulator</a>
-        <a href="invest.html">Investing</a>
-        <a href="checkup.html" class="nav-cta">Free Money Checkup</a>
+        <a href="index.html#money" data-cat="money">Money Management</a>
+        <a href="index.html#investing" data-cat="investing">Investing</a>
+        <a href="index.html#credit" data-cat="credit">Credit &amp; Debt</a>
+        <a href="index.html#banking" data-cat="banking">Banking &amp; Rewards</a>
+        <a href="index.html#technology" data-cat="technology">Technology</a>
+        <a href="index.html#tools" data-cat="resources">Resources</a>
       </div>
+      <div class="nav-actions">
+        <button class="nav-icon" type="button" data-search-open aria-label="Search tools and topics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
         <button class="theme-toggle" type="button" aria-label="Switch theme">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
-      <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu">&#9776;</button>
+        <a href="checkup.html" class="nav-cta">Free Checkup</a>
+        <button class="nav-toggle" onclick="toggleNav()" aria-label="Open menu">&#9776;</button>
+      </div>
     </div>
     <div class="nav-mobile" id="mobileNav">
-      <a href="checkup.html" style="color: var(--accent-strong); font-weight: 700;">Free Money Checkup →</a>
-      <a href="runway.html">Financial Runway</a>
-      <a href="budget.html">Budget Breakdown</a>
-      <a href="debt-payoff.html">Debt Payoff</a>
-      <a href="credit-card.html">Credit Card Payoff</a>
-      <a href="net-worth.html">Net Worth</a>
-      <a href="spending-simulator.html">Spending Simulator</a>
-      <a href="invest.html">Investing Readiness</a>
+      <a href="index.html#money">Money Management</a>
+      <a href="index.html#investing">Investing</a>
+      <a href="index.html#credit">Credit &amp; Debt</a>
+      <a href="index.html#banking">Banking &amp; Rewards</a>
+      <a href="index.html#technology">Technology</a>
+      <a href="index.html#tools">Resources &amp; tools</a>
+      <button type="button" class="nav-mobile-search" data-search-open>Search tools and topics</button>
+      <a href="checkup.html" class="nav-mobile-cta">Free Money Checkup →</a>
     </div>
   </nav>
 
+  <main>
   <!-- ── Hero ── -->
-  <section class="hero">
+  <section class="hero hero-v4">
     <div class="container hero-grid">
       <div class="hero-content fade-up">
-        <div class="hero-badge">
-          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/></svg>
-          No login · No bank linking · Your numbers stay on your device
-        </div>
-        <h1>Know where you stand with money — <span>in 60 seconds.</span></h1>
-        <p>Answer a few quick questions and get a plain-English checkup: how long you'd last without a paycheck, how much breathing room you have each month, and the one move that helps you most right now.</p>
+        <p class="hero-kicker"><span></span>Financial literacy before financial freedom</p>
+        <h1>Make smarter money moves. <span>Build a wealthier future.</span></h1>
+        <p class="hero-lede">Practical financial intelligence, modern money strategies, and technology-driven insights to help you take control of your financial future.</p>
         <div class="hero-actions">
-          <a href="checkup.html" class="btn btn-primary btn-lg">
-            Start my free checkup
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-          </a>
-          <a href="#questions" class="btn btn-secondary btn-lg">I have a specific question</a>
+          <a href="#intelligence" class="btn btn-primary btn-lg">Explore Financial Intelligence</a>
+          <a href="#discover" class="btn btn-quiet btn-lg">Discover Smarter Money Strategies <span aria-hidden="true">→</span></a>
         </div>
-        <div class="hero-trust">
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>100% free</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>No email required</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Save on your device — or don't</span>
-        </div>
+        <p class="hero-sub">New here? <a href="checkup.html">Take the free 60-second money checkup</a> — no login, nothing leaves your device.</p>
       </div>
 
-      <!-- Example result: show the payoff before asking for a single number -->
-      <div class="preview-card fade-up" aria-label="Example checkup result">
-        <div class="preview-top">
-          <div class="score-ring" style="--p: 68;"><div><b>68</b><small>of 100</small></div></div>
+      <div class="hero-art fade-up" aria-hidden="true">
+        <div class="art-ring r1"></div><div class="art-ring r2"></div>
+        <div class="glass g-back">
+          <div class="g-label">Net worth · 5 years</div>
+          <svg viewBox="0 0 320 150" class="g-chart" preserveAspectRatio="none">
+            <g class="g-grid"><path d="M0 30H320M0 70H320M0 110H320"/><path d="M64 0V150M128 0V150M192 0V150M256 0V150"/></g>
+            <path class="g-area" d="M0 128 C40 124 60 118 92 110 S150 96 176 84 S236 58 268 44 S305 30 320 22 V150 H0Z"/>
+            <path class="g-line" d="M0 128 C40 124 60 118 92 110 S150 96 176 84 S236 58 268 44 S305 30 320 22"/>
+            <circle cx="268" cy="44" r="4" class="g-dot"/>
+          </svg>
+        </div>
+        <div class="glass g-mid">
+          <div class="g-label">Financial runway</div>
+          <div class="g-big">6.0 <small>months</small></div>
+          <div class="g-strip"><i class="c"></i><i class="k"></i><i class="d"></i></div>
+          <div class="g-foot"><span>Today</span><span>First missed bill · Jun</span></div>
+        </div>
+        <div class="glass g-front">
+          <div class="g-ring"><b>79</b></div>
           <div>
-            <div class="preview-title">Steady, with one soft spot</div>
-            <p class="preview-sub">You're covering your bills with room to spare — but your cushion is thin if work dried up.</p>
+            <div class="g-label">Money checkup</div>
+            <div class="g-title">Steady, one soft spot</div>
+            <div class="g-note">Next move: +2.1 months runway</div>
           </div>
         </div>
-        <div class="vitals">
-          <div class="vital tone-ok">
-            <div class="vital-label">Runway</div>
-            <div class="vital-value">2.1 months</div>
-            <div class="vital-note">Aim for 3–6</div>
-          </div>
-          <div class="vital tone-good">
-            <div class="vital-label">Breathing room</div>
-            <div class="vital-value">$640/mo</div>
-            <div class="vital-note">14% of take-home</div>
-          </div>
-          <div class="vital tone-bad">
-            <div class="vital-label">Card debt</div>
-            <div class="vital-value">$4,200</div>
-            <div class="vital-note">Costing ~$77 a month</div>
-          </div>
-          <div class="vital tone-good">
-            <div class="vital-label">Debt payments</div>
-            <div class="vital-value">11%</div>
-            <div class="vital-note">of income — healthy</div>
-          </div>
-        </div>
-        <div class="preview-next">
-          <span>⚡</span>
-          <span><b>Your best next move:</b> clear the card in about 7 months by putting your $640 toward it.</span>
-        </div>
+        <span class="art-caption">Illustrative</span>
       </div>
+    </div>
+    <div class="container">
+      <ul class="trust-bar">
+        <li>No login</li><li>No bank linking</li><li>Your numbers stay on your device</li><li>Free, always</li>
+      </ul>
     </div>
   </section>
 
@@ -129,205 +119,235 @@
     </div>
   </section>
 
-  <!-- ── Signature: what only the Runway does ── -->
-  <section class="signature">
+  <!-- ── Discover: five disciplines ── -->
+  <section class="discover" id="discover">
     <div class="container">
-      <div class="signature-box">
-        <div>
-          <span class="eyebrow" style="color:var(--accent);">Only on TechSavyMoney</span>
-          <h2>Other calculators give you a number. We show you what happens next.</h2>
-          <p>"You have 2.8 months" doesn't tell you much. The Financial Runway plays out a job loss month by month, using your own numbers.</p>
-          <div class="signature-points">
-            <div><i>1</i><span><b>What breaks first, in order.</b> When your savings run dry, when the credit card takes over, which bill goes unpaid first — and what follows at 30, 60 and 90 days.</span></div>
-            <div><i>2</i><span><b>The moves that buy the most time.</b> Every option is re-run on your numbers and ranked in months gained. Stack them and watch your runway grow.</span></div>
-            <div><i>3</i><span><b>No bank login, nothing uploaded.</b> It all runs in your browser, using the numbers you've entered across our tools.</span></div>
+      <header class="ed-head">
+        <p class="eyebrow">Discover</p>
+        <h2>Five disciplines of <em>financial intelligence.</em></h2>
+        <p>Each one starts with a plain question and ends with a decision you can make today — using your own numbers, not someone else's averages.</p>
+      </header>
+
+      <div class="disc-grid">
+        <article class="disc t-green disc-lg" id="money">
+          <div class="disc-art"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="300" cy="190" r="40"/><circle cx="300" cy="190" r="80" opacity=".7"/><circle cx="300" cy="190" r="120" opacity=".5"/><circle cx="300" cy="190" r="160" opacity=".35"/><circle cx="300" cy="190" r="200" opacity=".2"/></g><path d="M20 150 C90 150 110 90 180 90 S270 40 380 40" fill="none" stroke="var(--champagne)" stroke-width="1.6"/></svg></div>
+          <div class="disc-body">
+            <span class="disc-num">01</span>
+            <h3>Money Management</h3>
+            <p>Practical approaches to budgeting, cash flow, saving, and smarter everyday financial decisions.</p>
+            <div class="disc-tools"><a href="budget.html">Budget Planner</a><a href="runway.html">Financial Runway</a><a href="net-worth.html">Net Worth</a><a href="spending-simulator.html">Spending Simulator</a></div>
           </div>
-          <a href="runway.html" class="btn btn-primary btn-lg">See my runway →</a>
-        </div>
+        </article>
 
-        <div class="sig-demo" aria-label="Example runway">
-          <p class="stat-label">Example runway</p>
-          <div class="sig-num">2.8 months</div>
-          <div class="runway-strip" style="padding-top:2.4rem;">
-            <div class="strip-bar">
-              <div class="strip-seg is-cash" style="left:0%; width:22%;"></div>
-              <div class="strip-seg is-credit" style="left:22%; width:9.1%;"></div>
-              <div class="strip-seg is-danger" style="left:31.1%; width:68.9%;"></div>
-              <div class="strip-marker is-end" style="left:31.1%;"><span>First missed bill</span></div>
-            </div>
-            <div class="strip-ticks"><span style="left:0%">Today</span><span style="left:22.2%">2</span><span style="left:44.4%">4</span><span style="left:66.7%">6</span><span style="left:88.9%">8</span></div>
+        <article class="disc t-sun" id="investing">
+          <div class="disc-art"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><g fill="currentColor" opacity=".16"><rect x="40" y="150" width="34" height="70"/><rect x="96" y="128" width="34" height="92"/><rect x="152" y="112" width="34" height="108"/><rect x="208" y="84" width="34" height="136"/><rect x="264" y="60" width="34" height="160"/><rect x="320" y="30" width="34" height="190"/></g><path d="M40 150 L113 128 L169 112 L225 84 L281 60 L337 30" fill="none" stroke="var(--champagne)" stroke-width="1.6"/></svg></div>
+          <div class="disc-body">
+            <span class="disc-num">02</span>
+            <h3>Investing &amp; Wealth</h3>
+            <p>Understand investment principles, long-term wealth building, risk, and opportunity.</p>
+            <div class="disc-tools"><a href="invest.html">Investing Readiness</a><a href="spending-simulator.html">Compound Growth</a></div>
           </div>
-          <ul class="sig-events">
-            <li><span class="when">Month 2.0</span><span><b>Savings empty</b> — the card takes over</span></li>
-            <li class="bad"><span class="when">Month 2.8</span><span><b>Rent missed</b> — the first bill that breaks</span></li>
-            <li><span class="when">Month 3.8</span><span><b>Reported to credit bureaus</b></span></li>
-            <li><span class="when">Fix</span><span><b>Cut dining + a $1,000 buffer → 4.1 months</b></span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+        </article>
 
-  <!-- ── Questions ── -->
-  <section class="questions-section" id="questions">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Start with your question</span>
-        <h2>What do you want to know?</h2>
-        <p>Every tool answers one real question. Enter a number once and every other tool already knows it.</p>
-      </div>
-
-      <div class="q-grid">
-        <a href="runway.html" class="q-card t-green featured">
-          <span class="q-tag">Most eye-opening</span>
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3>How long could I last if my paycheck stopped?</h3>
-          <p>See month by month what happens to your cash, what gives way first, and the one change that buys you the most time.</p>
-          <div class="q-meta"><span class="q-tool">Financial Runway</span><span class="q-time">~4 min</span></div>
-        </a>
-
-        <a href="budget.html" class="q-card t-violet">
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 118 2.8"/><path d="M22 12A10 10 0 0012 2v10z"/></svg></div>
-          <h3>Where is my money actually going?</h3>
-          <p>Break your month into needs and wants, see what's left over, and spot the category quietly eating your paycheck.</p>
-          <div class="q-meta"><span class="q-tool">Budget Breakdown</span><span class="q-time">~3 min</span></div>
-        </a>
-
-        <a href="debt-payoff.html" class="q-card t-coral">
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 18l-9.5-9.5-5 5L1 6"/><path d="M17 18h6v-6"/></svg></div>
-          <h3>What's the fastest way out of debt?</h3>
-          <p>Compare paying the highest rate first against the smallest balance first — and see the date you'd be debt-free.</p>
-          <div class="q-meta"><span class="q-tool">Debt Payoff</span><span class="q-time">~3 min</span></div>
-        </a>
-
-        <a href="credit-card.html" class="q-card t-sky">
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
-          <h3>When will my credit card be paid off?</h3>
-          <p>See how long the minimum payment really takes, how much interest it costs, and how fast your spare cash could clear it.</p>
-          <div class="q-meta"><span class="q-tool">Credit Card Payoff</span><span class="q-time">~2 min</span></div>
-        </a>
-
-        <a href="net-worth.html" class="q-card t-sun">
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
-          <h3>Am I actually getting ahead?</h3>
-          <p>Add up what you own minus what you owe. One number that tells you if you're moving forward — and it's fine if it starts negative.</p>
-          <div class="q-meta"><span class="q-tool">Net Worth</span><span class="q-time">~3 min</span></div>
-        </a>
-
-        <a href="spending-simulator.html" class="q-card t-violet">
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
-          <h3>What if I cut back on one habit?</h3>
-          <p>Takeout, subscriptions, that daily coffee — see what one small change grows into over 1, 5, 10 and 20 years.</p>
-          <div class="q-meta"><span class="q-tool">Spending Simulator</span><span class="q-time">~1 min</span></div>
-        </a>
-        <a href="invest.html" class="q-card t-sky q-wide">
-          <div class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
-          <div class="q-wide-body">
-            <h3>Am I ready to invest — and how much?</h3>
-            <p>A checklist built from your own numbers, the amount you could safely put to work each month, and plain-English guides to index funds, stocks, real estate and business investing. No stock tips.</p>
+        <article class="disc t-coral" id="credit">
+          <div class="disc-art"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><g stroke="currentColor" stroke-width="1" opacity=".25"><path d="M0 55H400M0 110H400M0 165H400"/></g><path d="M20 30 C120 40 160 120 240 150 S340 190 390 196" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="390" cy="196" r="5" fill="var(--champagne)"/></svg></div>
+          <div class="disc-body">
+            <span class="disc-num">03</span>
+            <h3>Credit &amp; Debt</h3>
+            <p>Understand credit, eliminate expensive debt, and use credit intelligently.</p>
+            <div class="disc-tools"><a href="debt-payoff.html">Debt Payoff</a><a href="credit-card.html">Credit Card Payoff</a></div>
           </div>
-          <div class="q-meta"><span class="q-tool">Investing Readiness</span><span class="q-time">~2 min</span></div>
+        </article>
+
+        <article class="disc t-sky" id="banking">
+          <div class="disc-art"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="120" y="70" width="190" height="120" rx="14" opacity=".35"/><rect x="95" y="50" width="190" height="120" rx="14" opacity=".6"/><rect x="70" y="30" width="190" height="120" rx="14"/></g><path d="M70 70H260" stroke="var(--champagne)" stroke-width="1.6"/></svg></div>
+          <div class="disc-body">
+            <span class="disc-num">04</span>
+            <h3>Banking &amp; Rewards</h3>
+            <p>Smarter banking, credit card rewards, travel points, and the products worth your attention.</p>
+            <div class="disc-tools"><span class="soon">Guides &amp; rewards calculator in the works</span><a href="#letter" data-scroll-letter>Get notified</a></div>
+          </div>
+        </article>
+
+        <article class="disc t-violet" id="technology">
+          <div class="disc-art"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1" opacity=".45"><path d="M60 160 L140 90 L230 130 L310 60 L360 120 M140 90 L180 40 M230 130 L250 200 M310 60 L370 30"/></g><g fill="currentColor"><circle cx="60" cy="160" r="4"/><circle cx="140" cy="90" r="4"/><circle cx="230" cy="130" r="4"/><circle cx="180" cy="40" r="3"/><circle cx="250" cy="200" r="3"/><circle cx="360" cy="120" r="3"/><circle cx="370" cy="30" r="3"/></g><circle cx="310" cy="60" r="6" fill="var(--champagne)"/></svg></div>
+          <div class="disc-body">
+            <span class="disc-num">05</span>
+            <h3>Technology &amp; Money</h3>
+            <p>How AI, automation, and emerging technology are reshaping personal finance — and how to use them without giving up your privacy.</p>
+            <div class="disc-tools"><span class="soon">Guides in the works</span><a href="#letter" data-scroll-letter>Get notified</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Signature: financial intelligence ── -->
+  <section class="intel" id="intelligence">
+    <div class="container intel-grid">
+      <div class="intel-copy">
+        <p class="eyebrow">Financial intelligence</p>
+        <h2>Knowledge changes how you <em>move with money.</em></h2>
+        <p class="intel-lede">Go beyond financial headlines. Understand the strategies, tools, and decisions that can make a meaningful difference in your financial life.</p>
+        <ul class="intel-points">
+          <li><b>What happens next, in order.</b> Most calculators stop at a number. Ours show when savings run dry, when the card takes over, and which bill breaks first.</li>
+          <li><b>Moves ranked on your numbers.</b> Every option is re-run against your situation and ranked by what it actually buys you.</li>
+          <li><b>No bank login.</b> Everything runs in your browser. Nothing you type is ever sent to us.</li>
+        </ul>
+        <div class="hero-actions">
+          <a href="runway.html" class="btn btn-champagne btn-lg">See my financial runway</a>
+          <a href="checkup.html" class="btn btn-ghost-dark btn-lg">Take the checkup</a>
+        </div>
+      </div>
+
+      <div class="console" aria-label="Example of a TechSavyMoney insight console">
+        <div class="console-bar"><i></i><i></i><i></i><span>Your money intelligence · example</span></div>
+        <div class="console-grid">
+          <div class="cpanel cp-wide">
+            <span class="cp-tag">Insight</span>
+            <p class="cp-head">Your cash runs out the month your benefits end.</p>
+            <div class="g-strip"><i class="c"></i><i class="k"></i><i class="d"></i></div>
+            <div class="cp-axis"><span>Today</span><span>Month 3</span><span>Month 6</span><span>Month 9</span></div>
+          </div>
+          <div class="cpanel">
+            <span class="cp-tag">Recommendation</span>
+            <p class="cp-head">Cut dining + build a $1,000 buffer</p>
+            <p class="cp-big">+2.1 <small>months</small></p>
+          </div>
+          <div class="cpanel">
+            <span class="cp-tag">Calculator</span>
+            <p class="cp-head">Safe to invest each month</p>
+            <p class="cp-big">$1,350</p>
+          </div>
+          <div class="cpanel cp-wide">
+            <span class="cp-tag">Strategy · what breaks first</span>
+            <ol class="cp-list">
+              <li><span>Mo 4.1</span>Savings empty — the card takes over</li>
+              <li class="bad"><span>Mo 6.0</span>Rent is the first bill that breaks</li>
+              <li><span>Mo 7.0</span>30 days late — reported to bureaus</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Tools ── -->
+  <section class="tools-v4" id="tools">
+    <div class="container">
+      <header class="ed-head">
+        <p class="eyebrow">Tools</p>
+        <h2>Calculators that answer <em>real questions.</em></h2>
+        <p>Built for beginners, precise enough for the financially fluent. Enter a number once and every tool already knows it.</p>
+      </header>
+
+      <div class="tool-grid">
+        <a class="tcard tcard-feature" href="runway.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <span class="tcard-badge">Signature</span>
+          <h3>Financial Runway</h3>
+          <p class="tcard-q">How long could I last if my paycheck stopped?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="spending-simulator.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-4 3 3 7-8"/><path d="M15 7h4v4"/></svg></span>
+          <h3>Compound Growth</h3>
+          <p class="tcard-q">What does one small habit grow into over 20 years?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="debt-payoff.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6 6 4-4 8 8"/><path d="M21 12v4h-4"/></svg></span>
+          <h3>Debt Payoff</h3>
+          <p class="tcard-q">What's the fastest way out — and when am I debt-free?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="budget.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 118 2.8"/><path d="M22 12A10 10 0 0012 2v10z"/></svg></span>
+          <h3>Budget Planner</h3>
+          <p class="tcard-q">Where is my money actually going each month?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="credit-card.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></span>
+          <h3>Credit Card Payoff</h3>
+          <p class="tcard-q">How long does the minimum really take — and cost?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="invest.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V14M12 20V9M18 20V4"/></svg></span>
+          <h3>Investing Readiness</h3>
+          <p class="tcard-q">Am I ready to invest — and how much is safe?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="net-worth.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z"/></svg></span>
+          <h3>Net Worth</h3>
+          <p class="tcard-q">Am I actually getting ahead?</p>
+          <span class="tcard-go">Open tool →</span>
+        </a>
+        <a class="tcard" href="checkup.html">
+          <span class="tcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8-6-16-3 8H2"/></svg></span>
+          <h3>Money Checkup</h3>
+          <p class="tcard-q">Where do I stand right now? One score, three next steps.</p>
+          <span class="tcard-go">Start · 60 sec →</span>
         </a>
       </div>
-    </div>
-  </section>
 
-  <!-- ── How it works ── -->
-  <section class="questions-section" style="padding-top: 0;">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">How it works</span>
-        <h2>No spreadsheets. No jargon.</h2>
-      </div>
-      <div class="steps-row">
-        <div class="step-card">
-          <h3>Tell us what's on your mind</h3>
-          <p>Pick the question that's bugging you. The checkup points you to the tool that answers it.</p>
-        </div>
-        <div class="step-card">
-          <h3>Rough numbers are fine</h3>
-          <p>Ballpark figures work. Skip anything you don't know — you can always come back and fill it in.</p>
-        </div>
-        <div class="step-card">
-          <h3>Get a clear next step</h3>
-          <p>Not just charts: a plain-English answer and the one move that would help you most.</p>
-        </div>
+      <div class="tools-soon">
+        <span class="soon-label">In the works</span>
+        <span>Credit card rewards calculator</span><span>Mortgage comparison</span><span>Savings goal planner</span>
+        <a href="#letter" data-scroll-letter>Get notified →</a>
       </div>
     </div>
   </section>
+  </main>
 
-  <!-- ── Why us ── -->
-  <section class="why-section">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Why it's different</span>
-        <h2>The whole picture — without handing over your bank login.</h2>
-        <p>Most money apps want your accounts linked before they show you anything. We don't have a database to put them in.</p>
-      </div>
-      <div class="why-grid">
-        <div class="why">
-          <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-          <h3>Your numbers stay on your device</h3>
-          <p>Nothing you type is sent anywhere. Open DevTools → Network and watch for yourself.</p>
-        </div>
-        <div class="why">
-          <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></div>
-          <h3>Save it, or don't</h3>
-          <p>Choose "Save on this device" to pick up where you left off for 90 days. Or let it vanish when you close the tab.</p>
-        </div>
-        <div class="why">
-          <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg></div>
-          <h3>Enter it once</h3>
-          <p>Your income from the budget shows up in debt payoff, runway and everywhere else. No retyping.</p>
-        </div>
-        <div class="why">
-          <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
-          <h3>Take it with you</h3>
-          <p>Download your numbers as a file, or share a private link with a partner. It's your data either way.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Email Capture ── -->
-  <section class="email-section section" id="get-access">
-    <div class="container">
-      <div class="email-box">
-        <h2>New tools, straight to your inbox</h2>
-        <p>One short email when we ship something new. No tips-of-the-day, no spam, unsubscribe any time.</p>
-        <form class="email-form" name="updates" method="POST" onsubmit="handleEmailSubmit(event)">
-          <input type="hidden" name="form-name" value="updates" />
-          <input type="text" name="bot-field" style="display:none" tabindex="-1" autocomplete="off" />
-          <input type="email" name="email" id="emailInput" placeholder="you@example.com" required aria-label="Email address" />
-          <button type="submit" class="btn btn-primary">Notify me</button>
-        </form>
-        <p class="email-disclaimer">Sent only when you press the button. Your financial numbers are never part of it.</p>
-        <p id="emailSuccess" class="hidden" style="color: var(--accent); font-weight: 600; margin-top: 1rem; position: relative;">
-          ✓ Thanks — you're on the list.
-        </p>
-        <p id="emailError" class="hidden" style="color: var(--coral); font-weight: 600; margin-top: 1rem; position: relative;">
-          That didn't go through. Please try again in a moment.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Footer ── -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-inner">
-        <div class="footer-logo">TechSavy<span>Money</span></div>
-        <div class="footer-links">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="footer-logo" href="index.html">TechSavy<span>Money</span></a>
+          <p class="footer-statement">Smarter decisions today. <em>Greater financial possibilities tomorrow.</em></p>
+          <p class="footer-philosophy">Financial literacy before financial freedom.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <a href="index.html#money">Money Management</a>
+          <a href="index.html#investing">Investing &amp; Wealth</a>
+          <a href="index.html#credit">Credit &amp; Debt</a>
+          <a href="index.html#banking">Banking &amp; Rewards</a>
+          <a href="index.html#technology">Technology &amp; Money</a>
+        </div>
+        <div class="footer-col">
+          <h4>Tools</h4>
           <a href="checkup.html">Money Checkup</a>
           <a href="runway.html">Financial Runway</a>
-          <a href="budget.html">Budget</a>
+          <a href="budget.html">Budget Planner</a>
           <a href="debt-payoff.html">Debt Payoff</a>
-          <a href="credit-card.html">Credit Card</a>
-          <a href="net-worth.html">Net Worth</a>
-          <a href="spending-simulator.html">Simulator</a>
-          <a href="invest.html">Investing</a>
+          <a href="spending-simulator.html">Compound Growth</a>
+          <a href="invest.html">Investing Readiness</a>
         </div>
-        <p class="footer-copy">For educational purposes only. Not financial advice.</p>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="about.html">About</a>
+          <button type="button" class="footer-linkbtn" data-contact>Contact</button>
+          <a href="privacy.html">Privacy</a>
+          <a href="privacy.html#terms">Terms</a>
+        </div>
+        <div class="footer-news" id="letter">
+          <h4>The TechSavyMoney letter</h4>
+          <p>One short email when something new ships. Nothing else.</p>
+          <form class="footer-form" data-updates-form>
+            <input type="text" name="bot-field" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+            <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address" />
+            <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+          </form>
+          <p class="footer-form-msg" role="status"></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 TechSavyMoney. For education only — not financial advice.</p>
+        <p>Your numbers never leave your device.</p>
       </div>
     </div>
   </footer>
@@ -344,23 +364,6 @@
       document.getElementById('mobileNav').classList.toggle('open');
     }
 
-    // Saved by our own /api/form endpoint on Cloudflare.
-    function handleEmailSubmit(e) {
-      e.preventDefault();
-      var form = e.target;
-      var ok = document.getElementById('emailSuccess');
-      var bad = document.getElementById('emailError');
-      bad.classList.add('hidden');
-      fetch('/api/form', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(new FormData(form)).toString(),
-      }).then(function (res) {
-        if (!res.ok) throw new Error(res.status);
-        form.classList.add('hidden');
-        ok.classList.remove('hidden');
-      }).catch(function () { bad.classList.remove('hidden'); });
-    }
 
     // Welcome back: only when this browser already holds figures.
     (function () {

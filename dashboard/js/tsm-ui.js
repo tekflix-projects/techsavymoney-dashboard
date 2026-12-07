@@ -631,7 +631,7 @@
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const run = () => {
     const targets = document.querySelectorAll(
-      '.q-card, .step-card, .why, .asset, .signature-box, .runway-grid > .card, .tool-layout .card, .coming-box');
+      '.q-card, .step-card, .why, .asset, .signature-box, .runway-grid > .card, .tool-layout .card, .coming-box, .disc, .tcard, .console');
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
@@ -649,4 +649,130 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();
+})();
+
+/* ─── Site chrome: search, newsletter, contact ───────────────────
+ * The search is a small command palette over the site's own tools and
+ * topics. It runs entirely in the page — nothing typed into it is sent
+ * anywhere, consistent with every other input on the site. */
+(() => {
+  'use strict';
+
+  const ITEMS = [
+    ['Money Checkup', 'One score, four vitals, your three next steps', 'checkup.html', 'start score health overview beginner where do i stand'],
+    ['Financial Runway', 'How long you could last if income stopped', 'runway.html', 'job loss layoff emergency fund savings months unemployment'],
+    ['Budget Planner', 'Where your money goes each month', 'budget.html', 'spending expenses cash flow 50/30/20 money management'],
+    ['Debt Payoff', 'Avalanche vs snowball, and your debt-free date', 'debt-payoff.html', 'loans payoff credit debt free plan'],
+    ['Credit Card Payoff', 'What the minimum really costs', 'credit-card.html', 'credit card interest apr balance minimum payment'],
+    ['Compound Growth', 'What one habit grows into over time', 'spending-simulator.html', 'compound interest savings habit simulator invest growth'],
+    ['Net Worth', 'What you own minus what you owe', 'net-worth.html', 'assets liabilities wealth getting ahead'],
+    ['Investing Readiness', 'Am I ready to invest, and how much is safe?', 'invest.html', 'investing stocks index funds etf real estate business 401k match'],
+    ['Money Management', 'Budgeting, cash flow and saving', 'index.html#money', 'topic category guides'],
+    ['Investing & Wealth', 'Principles, risk and long-term wealth', 'index.html#investing', 'topic category guides'],
+    ['Credit & Debt', 'Use credit intelligently, clear expensive debt', 'index.html#credit', 'topic category guides'],
+    ['Banking & Rewards', 'Coming soon — rewards, points, banking', 'index.html#banking', 'topic category rewards points travel bank'],
+    ['Technology & Money', 'Coming soon — AI and automation in personal finance', 'index.html#technology', 'topic category ai automation'],
+    ['Privacy & Terms', 'Exactly what happens to your information', 'privacy.html', 'privacy data terms legal'],
+    ['About', 'Financial literacy before financial freedom', 'about.html', 'about company mission'],
+  ].map(([title, desc, href, kw]) => ({ title, desc, href, hay: `${title} ${desc} ${kw}`.toLowerCase() }));
+
+  let overlay = null;
+  let active = 0;
+  let results = ITEMS;
+
+  const build = () => {
+    overlay = document.createElement('div');
+    overlay.className = 'search-overlay';
+    overlay.hidden = true;
+    overlay.innerHTML = `
+      <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" placeholder="Search tools and topics…" aria-label="Search tools and topics" autocomplete="off" />
+          <kbd>esc</kbd>
+        </div>
+        <ul class="search-results" role="listbox"></ul>
+      </div>`;
+    document.body.append(overlay);
+    const input = overlay.querySelector('input');
+    input.addEventListener('input', () => { filter(input.value); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter' && results[active]) { location.href = results[active].href; close(); }
+    });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  };
+
+  const render = () => {
+    const list = overlay.querySelector('.search-results');
+    list.replaceChildren(...(results.length ? results : [null]).map((it, i) => {
+      const li = document.createElement('li');
+      if (!it) { li.className = 'search-empty'; li.textContent = 'Nothing matches — try "debt", "invest" or "budget".'; return li; }
+      const a = document.createElement('a');
+      a.href = it.href;
+      a.className = i === active ? 'on' : '';
+      a.setAttribute('role', 'option');
+      const t = document.createElement('strong'); t.textContent = it.title;
+      const d = document.createElement('span'); d.textContent = it.desc;
+      a.append(t, d);
+      a.addEventListener('click', close);
+      li.append(a);
+      return li;
+    }));
+  };
+  const filter = (q) => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    results = words.length ? ITEMS.filter((it) => words.every((w) => it.hay.includes(w))) : ITEMS;
+    active = 0;
+    render();
+  };
+  const move = (d) => { if (!results.length) return; active = (active + d + results.length) % results.length; render(); overlay.querySelector('.on')?.scrollIntoView({ block: 'nearest' }); };
+  const open = () => {
+    if (!overlay) build();
+    overlay.hidden = false;
+    document.documentElement.classList.add('search-open');
+    const input = overlay.querySelector('input');
+    input.value = ''; filter('');
+    requestAnimationFrame(() => input.focus());
+  };
+  const close = () => {
+    if (!overlay) return;
+    overlay.hidden = true;
+    document.documentElement.classList.remove('search-open');
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+    if (t.closest('[data-search-open]')) { e.preventDefault(); document.getElementById('mobileNav')?.classList.remove('open'); open(); }
+    if (t.closest('[data-contact]')) { e.preventDefault(); document.getElementById('feedback-btn')?.click(); }
+    if (t.closest('[data-scroll-letter]')) {
+      e.preventDefault();
+      const box = document.getElementById('letter');
+      box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => box?.querySelector('input[type=email]')?.focus({ preventScroll: true }), 500);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); open(); }
+    else if (e.key === 'Escape' && overlay && !overlay.hidden) close();
+  });
+
+  // Footer newsletter → /api/form (the same endpoint as every other form).
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-updates-form]')) return;
+    e.preventDefault();
+    const msg = form.parentElement.querySelector('.footer-form-msg');
+    const body = new URLSearchParams({
+      'form-name': 'updates',
+      'bot-field': form.elements['bot-field']?.value || '',
+      email: form.elements.email.value.trim(),
+    });
+    fetch('/api/form', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body })
+      .then((r) => { if (!r.ok) throw new Error(r.status); form.hidden = true; if (msg) msg.textContent = '✓ You’re on the list. One email when something new ships.'; })
+      .catch(() => { if (msg) msg.textContent = 'That didn’t go through — please try again.'; });
+  });
 })();
