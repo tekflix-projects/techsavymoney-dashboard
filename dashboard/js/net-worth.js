@@ -1,15 +1,15 @@
 /* ─── Net Worth Calculator ─────────────────────────────────────── */
 
 const ASSET_FIELDS = [
-  { id: 'checking',    label: 'Checking',      group: 'Cash & Savings',  color: '#0E9C84' },
-  { id: 'savings',     label: 'Savings',        group: 'Cash & Savings',  color: '#3FB89E' },
-  { id: 'emergency',   label: 'Emergency Fund', group: 'Cash & Savings',  color: '#6ECFB6' },
-  { id: 'retirement',  label: '401k / 403b',    group: 'Investments',     color: '#2F6F8F' },
-  { id: 'ira',         label: 'IRA / Roth',     group: 'Investments',     color: '#4C89A6' },
-  { id: 'brokerage',   label: 'Brokerage',      group: 'Investments',     color: '#6BA2BB' },
-  { id: 'crypto',      label: 'Crypto',         group: 'Investments',     color: '#8FBACE' },
-  { id: 'realestate',  label: 'Real Estate',    group: 'Property',        color: '#7C9A5E' },
-  { id: 'vehicles',    label: 'Vehicles',       group: 'Property',        color: '#9DB77E' },
+  { id: 'checking',    label: 'Checking',      group: 'Cash & Savings',  color: '#2FBF8A' },
+  { id: 'savings',     label: 'Savings',        group: 'Cash & Savings',  color: '#5CCFA2' },
+  { id: 'emergency',   label: 'Emergency Fund', group: 'Cash & Savings',  color: '#86DDB9' },
+  { id: 'retirement',  label: '401k / 403b',    group: 'Investments',     color: '#1F6B57' },
+  { id: 'ira',         label: 'IRA / Roth',     group: 'Investments',     color: '#2E8C6E' },
+  { id: 'brokerage',   label: 'Brokerage',      group: 'Investments',     color: '#4FB08C' },
+  { id: 'crypto',      label: 'Crypto',         group: 'Investments',     color: '#8FA9BC' },
+  { id: 'realestate',  label: 'Real Estate',    group: 'Property',        color: '#9CC46A' },
+  { id: 'vehicles',    label: 'Vehicles',       group: 'Property',        color: '#B9DB83' },
   { id: 'otherAssets', label: 'Other Assets',   group: 'Other',           color: '#BEA97C' },
 ];
 
@@ -92,7 +92,7 @@ function renderChart(assets, totalAssets, totalLiabilities) {
 
   const labels  = [...assets.map(a => a.label), 'Total Debt'];
   const data    = [...assets.map(a => a.amount), totalLiabilities];
-  const colors  = [...assets.map(a => a.color), '#D14436'];
+  const colors  = [...assets.map(a => a.color), '#E0705F'];
 
   if (chart) chart.destroy();
 
@@ -125,7 +125,7 @@ function renderChart(assets, totalAssets, totalLiabilities) {
   const breakdown = document.getElementById('chartBreakdown');
   breakdown.innerHTML = '';
   const allItems = [...assets.map(a => ({ label: a.label, amount: a.amount, color: a.color })),
-                    ...(totalLiabilities > 0 ? [{ label: 'Total Debt', amount: totalLiabilities, color: '#D14436' }] : [])];
+                    ...(totalLiabilities > 0 ? [{ label: 'Total Debt', amount: totalLiabilities, color: '#E0705F' }] : [])];
   const total = totalAssets + totalLiabilities;
 
   allItems.forEach(item => {

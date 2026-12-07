@@ -2338,3 +2338,52 @@ html.search-open { overflow: hidden; }
 h1 em, h2 em, h3 em, .hero h1 span, .hero-v4 h1 span { color: var(--em); }
 .intel h2 em { color: var(--champagne); }
 @media (max-width: 560px) { .nav-cta { display: none; } .navbar .container { gap: 0.6rem; } }
+
+/* ═══ v4.1 · Luxe charts & living hero ═════════════════════════════ */
+/* Ambient light behind every chart card, so charts sit on a lit stage */
+.card:has(canvas) .card-body {
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 62%),
+    radial-gradient(60% 50% at 100% 100%, color-mix(in srgb, var(--champagne) 8%, transparent), transparent 70%);
+}
+canvas { filter: saturate(1.06); }
+
+/* Home hero chart */
+.g-area { fill: url(#gArea); }
+.g-line { stroke: url(#gLine); stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 0; animation: g-draw 2.2s 0.3s var(--ease) both; }
+.g-dot { fill: #D9BC86; stroke: var(--surface); stroke-width: 2; }
+.g-pulse { fill: #D9BC86; opacity: 0.35; transform-box: fill-box; transform-origin: center; animation: g-pulse 2.4s 2.4s ease-out infinite; }
+.g-area { animation: g-fade 1.6s 0.8s ease both; }
+@keyframes g-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes g-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes g-pulse { 0% { transform: scale(0.6); opacity: 0.55; } 100% { transform: scale(2.2); opacity: 0; } }
+
+/* Runway bars: richer colour, a lit top edge and a slow shimmer */
+.g-strip { position: relative; height: 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.12); }
+.g-strip .c { background: linear-gradient(180deg, #5CD6A6, #2FBF8A 55%, #229A6E); }
+.g-strip .k { background: linear-gradient(180deg, #E8D3A8, #D9BC86 55%, #B99A64); }
+.g-strip::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.55) 8%, transparent 16%);
+  transform: translateX(-100%); animation: g-shimmer 4.5s 1.5s ease-in-out infinite;
+}
+@keyframes g-shimmer { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(110%); } }
+.g-ring { background: conic-gradient(from -90deg, #2FBF8A, #D9BC86 79%, var(--surface-3) 0); box-shadow: 0 6px 16px -6px rgba(47,191,138,0.55); }
+.g-big, .cp-big { background: linear-gradient(180deg, var(--ink) 30%, color-mix(in srgb, var(--ink) 65%, var(--accent))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cp-big { background: linear-gradient(180deg, #D7F0B5, var(--lime)); -webkit-background-clip: text; background-clip: text; }
+
+/* Runway page strip gets the same lit treatment */
+.strip-bar { box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
+.strip-seg.is-cash { background: linear-gradient(180deg, #5CD6A6, #2FBF8A 55%, #229A6E) !important; box-shadow: 0 6px 14px -6px rgba(47,191,138,0.6); }
+.strip-seg.is-credit { background: repeating-linear-gradient(135deg, #D9BC86 0 8px, #E8D3A8 8px 16px) !important; }
+.score-ring { background: conic-gradient(from -90deg, var(--ring) calc(var(--p) * 1%), var(--surface-3) 0); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ring) 70%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-line, .g-area, .g-pulse, .g-strip::after { animation: none; }
+}
+
+/* Footer social */
+.footer-social { margin-top: 1.2rem; }
+.footer-social a { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.85rem 0.45rem 0.55rem; border-radius: 999px; border: 1px solid var(--shell-line); color: rgba(248,247,242,0.85); text-decoration: none; font-size: 0.85rem; transition: border-color 0.2s var(--ease), color 0.2s var(--ease); }
+.footer-social a:hover { border-color: var(--champagne); color: var(--champagne); }
+.footer-social svg { width: 20px; height: 20px; }
