@@ -3,7 +3,7 @@
 let debtCount = 0;
 let debtChart = null;
 
-const DEBT_COLORS = ['#2F6F8F','#0E9C84','#D68C2A','#7C9A5E','#C2705E','#6C6BA8','#B07A9E','#4C89A6'];
+const DEBT_COLORS = ['#1F6B57','#2FBF8A','#C9A25A','#9CC46A','#D9775F','#8E7CC3','#C98FB5','#2E8C6E'];
 
 function fmt(n) {
   return '$' + Math.round(n).toLocaleString('en-US');
@@ -243,7 +243,7 @@ function renderChart(avalancheHistory, snowballHistory) {
         {
           label: 'Avalanche',
           data: aData,
-          borderColor: '#0E9C84',
+          borderColor: '#2FBF8A',
           backgroundColor: 'rgba(14,156,132,0.10)',
           borderWidth: 2.5,
           tension: 0.3,
@@ -254,7 +254,7 @@ function renderChart(avalancheHistory, snowballHistory) {
         {
           label: 'Snowball',
           data: sData,
-          borderColor: '#D68C2A',
+          borderColor: '#C9A25A',
           backgroundColor: 'rgba(214,140,42,0.08)',
           borderWidth: 2.5,
           tension: 0.3,

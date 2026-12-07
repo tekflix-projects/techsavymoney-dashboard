@@ -117,16 +117,16 @@ function renderChart(monthlySaved, annualReturn, contribs) {
         {
           label: 'Your Contributions',
           data: contributionData,
-          backgroundColor: 'rgba(14,156,132,0.5)',
-          borderColor: 'var(--teal)',
+          backgroundColor: '#D9B877',
+          borderColor: '#D9B877',
           borderWidth: 1,
           stack: 'stack',
         },
         {
           label: 'Investment Growth',
           data: interestData,
-          backgroundColor: 'rgba(15,31,61,0.7)',
-          borderColor: 'var(--navy)',
+          backgroundColor: '#2FBF8A',
+          borderColor: '#2FBF8A',
           borderWidth: 1,
           stack: 'stack',
         }
@@ -138,7 +138,11 @@ function renderChart(monthlySaved, annualReturn, contribs) {
         x: {
           stacked: true,
           grid: { display: false },
-          ticks: { maxTicksLimit: 10, font: { size: 11 } }
+          // Only whole years carry a label; show every 5th year so the
+          // axis never lands on the blank quarterly points.
+          ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 },
+                   callback: (v, i) => { const l = labels[i]; const y = l && parseInt(l.slice(5), 10);
+                                         return y && (y === 1 || y % 5 === 0) ? `Yr ${y}` : ''; } }
         },
         y: {
           stacked: true,

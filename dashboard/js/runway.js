@@ -673,10 +673,10 @@ function renderChart(result) {
       labels,
       datasets: [
         { label: 'Cash on hand', data: series.map((p) => p.cash),
-          borderColor: '#2D9873', backgroundColor: 'rgba(45,152,115,0.14)',
+          borderColor: '#2FBF8A', backgroundColor: 'rgba(47,191,138,0.14)',
           borderWidth: 2.5, tension: 0.25, fill: true, pointRadius: 0, pointHoverRadius: 5 },
         { label: 'Credit still available', data: series.map((p) => p.headroom),
-          borderColor: '#B99A64', backgroundColor: 'rgba(185,154,100,0.12)',
+          borderColor: '#D9B877', backgroundColor: 'rgba(217,184,119,0.12)',
           borderWidth: 2.5, tension: 0.25, fill: true, pointRadius: 0, pointHoverRadius: 5,
           borderDash: [5, 4] },
       ],

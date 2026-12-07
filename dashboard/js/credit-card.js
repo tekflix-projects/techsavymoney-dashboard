@@ -183,7 +183,7 @@ function renderChart(minHistory, recHistory) {
         {
           label: 'Minimum Payment',
           data: minData,
-          borderColor: '#D14436',
+          borderColor: '#E0705F',
           backgroundColor: 'rgba(209,68,54,0.06)',
           borderWidth: 2.5,
           tension: 0.3,
@@ -194,7 +194,7 @@ function renderChart(minHistory, recHistory) {
         {
           label: 'Max Payoff',
           data: recData,
-          borderColor: '#0E9C84',
+          borderColor: '#2FBF8A',
           backgroundColor: 'rgba(14,156,132,0.08)',
           borderWidth: 2.5,
           tension: 0.3,
