@@ -776,3 +776,117 @@
       .catch(() => { if (msg) msg.textContent = 'That didn’t go through — please try again.'; });
   });
 })();
+
+/* ─── Depth & motion ("4D") ──────────────────────────────────────
+ * 3D that responds to the visitor, layered on top of static design so
+ * nothing depends on it:
+ *   • hero glass panels parallax with the pointer (and a moving glint)
+ *   • cards lean toward the pointer with a soft glare
+ *   • category artwork draws itself in when scrolled into view
+ *   • key figures count up the first time they're seen
+ * Pointer effects only run on devices with a real pointer; everything
+ * is skipped for reduced-motion users. */
+(() => {
+  'use strict';
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+
+  const run = () => {
+    /* Hero parallax */
+    const art = document.querySelector('.hero-art');
+    if (art && finePointer && !reduce) {
+      const hero = art.closest('.hero') || art;
+      let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0;
+      const tick = () => {
+        cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+        art.style.setProperty('--mx', cx.toFixed(3));
+        art.style.setProperty('--my', cy.toFixed(3));
+        raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(tick) : 0;
+      };
+      hero.addEventListener('pointermove', (e) => {
+        const r = art.getBoundingClientRect();
+        tx = Math.max(-1, Math.min(1, ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 0.8));
+        ty = Math.max(-1, Math.min(1, ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 0.8));
+        if (!raf) raf = requestAnimationFrame(tick);
+      });
+      hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+    }
+
+    /* Tilt cards */
+    if (finePointer && !reduce) {
+      const MAX = 6;
+      for (const card of document.querySelectorAll('.tcard, .disc, .console')) {
+        card.setAttribute('data-tilt', '');
+        const max = card.classList.contains('console') ? 4 : MAX;
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          card.classList.add('tilting');
+          card.style.setProperty('--ry', `${((px - 0.5) * 2 * max).toFixed(2)}deg`);
+          card.style.setProperty('--rx', `${((0.5 - py) * 2 * max).toFixed(2)}deg`);
+          card.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+          card.style.setProperty('--glare', '1');
+          const artEl = card.querySelector('.disc-art');
+          if (artEl) { artEl.style.setProperty('--lx', `${(px * 100).toFixed(1)}%`); artEl.style.setProperty('--ly', `${(py * 160).toFixed(1)}%`); }
+        });
+        card.addEventListener('pointerleave', () => {
+          card.classList.remove('tilting');
+          card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
+          card.style.setProperty('--glare', '0');
+        });
+      }
+    }
+
+    /* Category artwork: mark strokes to draw, nodes to twinkle */
+    const discs = document.querySelectorAll('.disc');
+    discs.forEach((disc) => {
+      let i = 0;
+      for (const el of disc.querySelectorAll('.disc-art svg path, .disc-art svg circle, .disc-art svg rect')) {
+        const stroked = el.getAttribute('stroke') || el.closest('[stroke]');
+        const fillAttr = el.getAttribute('fill') || el.parentElement.closest('[fill]')?.getAttribute('fill');
+        const filled = !!fillAttr && fillAttr !== 'none';
+        if (stroked && !filled) { el.setAttribute('pathLength', '1'); el.setAttribute('data-draw', ''); el.style.setProperty('--i', i++); }
+        else if (el.tagName === 'circle' && filled) { el.setAttribute('data-twinkle', ''); el.style.setProperty('--i', i++); }
+      }
+    });
+    const drawIO = 'IntersectionObserver' in window && !reduce
+      ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('drawn'); drawIO.unobserve(e.target); } }, { threshold: 0.25 })
+      : null;
+    discs.forEach((d) => (drawIO ? drawIO.observe(d) : d.classList.add('drawn')));
+
+    /* Count-up figures */
+    const targets = [...document.querySelectorAll('.cp-big, .g-big')];
+    const parseNum = (el) => {
+      const node = el.firstChild;
+      if (!node || node.nodeType !== 3) return null;
+      const m = node.textContent.match(/^(\s*[+$−-]*\$?)([\d,]+(?:\.\d+)?)(.*)$/);
+      return m ? { node, pre: m[1], val: parseFloat(m[2].replace(/,/g, '')), dec: (m[2].split('.')[1] || '').length, comma: m[2].includes(','), post: m[3] } : null;
+    };
+    const fmt = (v, p) => {
+      let s = v.toFixed(p.dec);
+      if (p.comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec });
+      return p.pre + s + p.post;
+    };
+    const countIO = 'IntersectionObserver' in window && !reduce
+      ? new IntersectionObserver((es) => {
+          for (const e of es) {
+            if (!e.isIntersecting) continue;
+            countIO.unobserve(e.target);
+            const p = parseNum(e.target); if (!p) continue;
+            const t0 = performance.now(), dur = 1400;
+            const step = (now) => {
+              const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 4);
+              p.node.textContent = fmt(p.val * eased, p);
+              if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          }
+        }, { threshold: 0.6 })
+      : null;
+    if (countIO) targets.forEach((t) => { t.setAttribute('data-count', ''); countIO.observe(t); });
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+  else run();
+})();

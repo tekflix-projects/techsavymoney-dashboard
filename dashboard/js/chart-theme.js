@@ -188,7 +188,7 @@
         } else if (type === 'bar') {
           const base = baseOf(ds);
           ds.borderWidth = 0;
-          ds.borderRadius = 8;
+          ds.borderRadius = 2;          // crisp blocks so the 3D faces meet cleanly
           ds.borderSkipped = false;
           ds.maxBarThickness = 46;
           ds.backgroundColor = (c) => {
@@ -227,11 +227,52 @@
       });
     },
 
-    // Colour-matched drop shadow → the "lifted" look.
+    // Colour-matched drop shadow → the "lifted" look, plus real depth:
+    // doughnuts are extruded into a thick ring and lines get a ribbon.
     beforeDatasetDraw(chart, args) {
       const ds = chart.data.datasets[args.index];
       const type = chart.config.type;
       const ctx = chart.ctx;
+      const meta = args.meta;
+
+      if ((type === 'doughnut' || type === 'pie') && meta?.data?.length) {
+        const depth = Math.max(6, Math.min(14, (meta.data[0].outerRadius || 100) * 0.08));
+        ctx.save();
+        ctx.shadowColor = isDark() ? 'rgba(0,0,0,0.6)' : 'rgba(17,24,39,0.25)';
+        ctx.shadowBlur = 24; ctx.shadowOffsetY = depth + 8;
+        for (let d = depth; d >= 1; d--) {
+          ctx.save();
+          ctx.translate(0, d);
+          meta.data.forEach((el, i) => {
+            if (!el || !(el.outerRadius > 0) || el.hidden) return;
+            const base = baseOf(ds, i);
+            const o = el.options;
+            const keep = [o.backgroundColor, o.borderColor];
+            o.backgroundColor = rgba(darken(base, 0.28 + 0.18 * (d / depth)), 1);
+            o.borderColor = rgba(darken(base, 0.45), 1);
+            el.draw(ctx);
+            [o.backgroundColor, o.borderColor] = keep;
+          });
+          ctx.restore();
+          if (d === depth) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+        }
+        ctx.restore();
+      }
+
+      if (type === 'line' && meta?.dataset) {
+        const base = baseOf(ds);
+        const line = meta.dataset;
+        const o = line.options;
+        const keep = [o.borderColor, o.borderWidth];
+        ctx.save();
+        ctx.translate(0, 5);
+        o.borderColor = rgba(darken(base, 0.25), isDark() ? 0.5 : 0.28);
+        o.borderWidth = 5;
+        line.draw(ctx, chart.chartArea);
+        ctx.restore();
+        [o.borderColor, o.borderWidth] = keep;
+      }
+
       ctx.save();
       const base = baseOf(ds);
       const dark = isDark();
@@ -246,7 +287,34 @@
         ctx.shadowBlur = 22; ctx.shadowOffsetY = 10;
       }
     },
-    afterDatasetDraw(chart) { chart.ctx.restore(); },
+    afterDatasetDraw(chart, args) {
+      chart.ctx.restore();
+      if (chart.config.type !== 'bar') return;
+      const ds = chart.data.datasets[args.index];
+      const base = baseOf(ds);
+      const ctx = chart.ctx;
+      const stacked = !!chart.options.scales?.x?.stacked;
+      const lastVisible = chart.data.datasets.reduce((m, d, i) => (chart.isDatasetVisible(i) ? i : m), 0);
+      ctx.save();
+      for (const el of args.meta.data) {
+        const { x, y, base: b, width: w } = el.getProps(['x', 'y', 'base', 'width'], true);
+        if (![x, y, b, w].every(Number.isFinite) || Math.abs(b - y) < 0.5) continue;
+        const d = Math.max(2, Math.min(9, w * 0.45));
+        const L = x - w / 2, R = x + w / 2, top = Math.min(y, b), bot = Math.max(y, b);
+        // right side face — in shadow
+        const side = ctx.createLinearGradient(R, 0, R + d, 0);
+        side.addColorStop(0, rgba(darken(base, 0.32), 1));
+        side.addColorStop(1, rgba(darken(base, 0.48), 1));
+        ctx.fillStyle = side;
+        ctx.beginPath(); ctx.moveTo(R, top); ctx.lineTo(R + d, top - d); ctx.lineTo(R + d, bot - d); ctx.lineTo(R, bot); ctx.closePath(); ctx.fill();
+        // top face — catching the light (only where nothing is stacked on it)
+        if (!stacked || args.index === lastVisible) {
+          ctx.fillStyle = rgba(lighten(base, 0.42), 1);
+          ctx.beginPath(); ctx.moveTo(L, top); ctx.lineTo(L + d, top - d); ctx.lineTo(R + d, top - d); ctx.lineTo(R, top); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+    },
 
     // Champagne crosshair that follows the cursor on line charts.
     afterDatasetsDraw(chart) {
