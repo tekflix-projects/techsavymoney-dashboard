@@ -2387,3 +2387,79 @@ canvas { filter: saturate(1.06); }
 .footer-social a { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.85rem 0.45rem 0.55rem; border-radius: 999px; border: 1px solid var(--shell-line); color: rgba(248,247,242,0.85); text-decoration: none; font-size: 0.85rem; transition: border-color 0.2s var(--ease), color 0.2s var(--ease); }
 .footer-social a:hover { border-color: var(--champagne); color: var(--champagne); }
 .footer-social svg { width: 20px; height: 20px; }
+
+/* ═══ v4.2 · Brand mark, depth & motion ("4D") ═════════════════════ */
+.nav-logo::before {
+  background: url('../favicon.svg') center / cover no-repeat !important;
+  box-shadow: 0 6px 14px -6px rgba(21,63,53,0.55) !important;
+  width: 1.85rem; height: 1.85rem; border-radius: 8px;
+}
+
+/* — Hero: living light — */
+.hero-v4::before { animation: aurora 22s ease-in-out infinite alternate; background-size: 140% 140%; }
+@keyframes aurora {
+  0%   { background-position: 0% 0%, 100% 100%; }
+  50%  { background-position: 30% 20%, 70% 80%; }
+  100% { background-position: 60% 10%, 40% 100%; }
+}
+
+/* — Hero: parallax glass. --mx/--my are -1…1, set from the pointer — */
+.hero-art { --mx: 0; --my: 0; }
+.hero-art .glass { transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+.hero-art .g-back  { transform: rotateY(calc(-16deg + var(--mx) * 7deg)) rotateX(calc(7deg - var(--my) * 6deg)) translate3d(calc(var(--mx) * -10px), calc(var(--my) * -8px), -40px); }
+.hero-art .g-mid   { transform: rotateY(calc(-16deg + var(--mx) * 7deg)) rotateX(calc(7deg - var(--my) * 6deg)) translate3d(calc(var(--mx) * 8px),  calc(var(--my) * 6px),  20px); }
+.hero-art .g-front { transform: rotateY(calc(-16deg + var(--mx) * 7deg)) rotateX(calc(7deg - var(--my) * 6deg)) translate3d(calc(var(--mx) * 22px), calc(var(--my) * 16px), 70px); }
+.hero-art .art-ring { transition: transform 0.8s cubic-bezier(.2,.8,.2,1); transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -10px)) rotate(calc(var(--mx) * 8deg)); }
+/* a specular highlight that slides across the glass as you move */
+.hero-art .glass::after {
+  background:
+    radial-gradient(240px 160px at calc(50% + var(--mx) * 60%) calc(20% + var(--my) * 40%), rgba(255,255,255,0.55), transparent 65%),
+    linear-gradient(115deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0) 38%);
+}
+.art-ring.r1 { animation: spin 90s linear infinite; }
+.art-ring.r2 { animation: spin 140s linear infinite reverse; }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* — Tilt cards: 3D lean toward the pointer + moving glare — */
+[data-tilt] { --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 0%; --glare: 0; transform-style: preserve-3d; }
+[data-tilt].tilting { transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px); transition: transform 0.12s linear, box-shadow 0.3s var(--ease); }
+[data-tilt]:not(.tilting) { transition: transform 0.6s cubic-bezier(.2,.8,.2,1), box-shadow 0.3s var(--ease); }
+[data-tilt]::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  background: radial-gradient(420px circle at var(--gx) var(--gy), rgba(255,255,255,0.22), transparent 45%);
+  opacity: var(--glare); transition: opacity 0.4s var(--ease); mix-blend-mode: soft-light;
+}
+.tcard, .disc, .console, .cpanel { position: relative; }
+.tcard-feature[data-tilt]::after, .console[data-tilt]::after { background: radial-gradient(420px circle at var(--gx) var(--gy), rgba(217,188,134,0.22), transparent 45%); mix-blend-mode: screen; }
+.tcard > *, .disc > * { transform: translateZ(0); }
+.tcard.tilting .tcard-icon { transform: translateZ(28px); }
+.tcard .tcard-icon { transition: transform 0.4s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease); }
+
+/* — Category artwork draws itself in, then drifts — */
+.disc-art svg [data-draw] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.disc.drawn .disc-art svg [data-draw] { animation: art-draw 1.8s cubic-bezier(.65,0,.35,1) forwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes art-draw { to { stroke-dashoffset: 0; } }
+.disc-art svg { animation: art-drift 16s ease-in-out infinite alternate; transform-origin: 70% 80%; }
+.disc:nth-child(2) .disc-art svg { animation-duration: 19s; }
+.disc:nth-child(3) .disc-art svg { animation-duration: 14s; }
+.disc:nth-child(4) .disc-art svg { animation-duration: 21s; }
+@keyframes art-drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.06) translate(-8px, -6px); } }
+.disc-art { --lx: 50%; --ly: 30%; }
+.disc-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(260px circle at var(--lx) var(--ly), color-mix(in srgb, var(--champagne) 22%, transparent), transparent 60%); opacity: 0; transition: opacity 0.4s var(--ease); }
+.disc:hover .disc-art::after { opacity: 1; }
+.disc-art circle[data-twinkle] { animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; animation-delay: calc(var(--i, 0) * 0.4s); }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.7); } }
+
+/* — Console: panels float at different depths — */
+.cpanel { transition: transform 0.5s cubic-bezier(.2,.8,.2,1), border-color 0.2s var(--ease), background 0.2s var(--ease); }
+.console.tilting .cpanel { transform: translateZ(18px); }
+.console.tilting .cp-wide { transform: translateZ(30px); }
+
+/* — Numbers count up when they come into view — */
+[data-count] { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-v4::before, .art-ring.r1, .art-ring.r2, .disc-art svg, .disc-art circle[data-twinkle] { animation: none !important; }
+  .disc-art svg [data-draw] { stroke-dashoffset: 0; }
+  [data-tilt].tilting { transform: none; }
+}
